@@ -1,5 +1,5 @@
 // Wochenkorb offline support. Bump VERSION after uploading a new index.html.
-const VERSION = 'wochenkorb-v1';
+const VERSION = 'wochenkorb-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
