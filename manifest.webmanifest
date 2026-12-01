@@ -1,7 +1,7 @@
 {
   "name": "Wochenkorb",
   "short_name": "Wochenkorb",
-  "description": "Plan the week's meals and get one shopping list sorted by aisle.",
+  "description": "Plane die Gerichte der Woche und bekomme eine Einkaufsliste, sortiert nach Gang.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

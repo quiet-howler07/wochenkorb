@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wochenkorb</title>
-<meta name="description" content="Plan the week's meals and get one shopping list sorted by aisle.">
+<meta name="description" content="Plane die Gerichte der Woche und bekomme eine Einkaufsliste, sortiert nach Gang.">
 <meta name="theme-color" content="#F1EADB">
 <meta name="color-scheme" content="light only">
 <link rel="manifest" href="manifest.webmanifest">
@@ -241,7 +241,7 @@ input:disabled{opacity:.45}
   <header class="top" id="top"></header>
   <main id="main" aria-live="polite"></main>
 </div>
-<nav class="tabs" aria-label="Sections"><div class="tabs-inner" id="tabs"></div></nav>
+<nav class="tabs" aria-label="Bereiche"><div class="tabs-inner" id="tabs"></div></nav>
 <div class="scrim" id="scrim" hidden data-act="close"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -249,9 +249,9 @@ input:disabled{opacity:.45}
 <script>
 /*LOGIC-START*/
 const CATS=[
-  {id:'produce',name:'Fruit & veg'},{id:'bakery',name:'Bread & bakery'},{id:'meat',name:'Meat & fish'},
-  {id:'dairy',name:'Dairy & chilled'},{id:'grains',name:'Pasta, rice & grains'},{id:'canned',name:'Cans, jars & sauces'},
-  {id:'spices',name:'Oil & spices'},{id:'baking',name:'Baking'},{id:'frozen',name:'Frozen'},{id:'drinks',name:'Drinks'},{id:'other',name:'Other'}
+  {id:'produce',name:'Obst & Gemüse'},{id:'bakery',name:'Brot & Backwaren'},{id:'meat',name:'Fleisch & Fisch'},
+  {id:'dairy',name:'Kühlregal & Milch'},{id:'grains',name:'Nudeln, Reis & Getreide'},{id:'canned',name:'Konserven & Saucen'},
+  {id:'spices',name:'Öl & Gewürze'},{id:'baking',name:'Backzutaten'},{id:'frozen',name:'Tiefkühl'},{id:'drinks',name:'Getränke'},{id:'other',name:'Sonstiges'}
 ];
 const CATNAME=Object.fromEntries(CATS.map(c=>[c.id,c.name]));
 const KW={
@@ -395,7 +395,7 @@ function detectMeta(text){
 }
 const GLYPH={'0.25':'¼','0.5':'½','0.75':'¾'};
 function nice(q){const r=Math.round(q*4)/4; const w=Math.floor(r), fr=String(+(r-w).toFixed(2)); if(fr==='0') return w? String(w) : (q>0?'¼':'0'); return (w||'')+GLYPH[fr];}
-function trim2(x){return String(Math.round(x*100)/100);}
+function trim2(x){return String(Math.round(x*100)/100).replace('.',',');}
 function fmtAmt(q,base){
   if(base==='g'){ if(q>=1000) return trim2(q/1000)+' kg'; return (q<10?trim2(q):Math.round(q))+' g'; }
   if(base==='ml'){ if(q>=1000) return trim2(q/1000)+' l'; return (q<10?trim2(q):Math.round(q))+' ml'; }
@@ -493,7 +493,7 @@ function lookupKey(tbl,key){
 
 /* ---------- state ---------- */
 const LS_KEY='wochenkorb.v1';
-const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday','Any day'];
+const DAYS=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag','Irgendwann'];
 const DEFAULT_ORDER=['produce','bakery','meat','dairy','grains','canned','spices','baking','frozen','drinks','other'];
 const TABS=['list','week','recipes','home','setup'];
 function sid(){ return 'h'+Math.random().toString(36).slice(2,10); }
@@ -563,17 +563,17 @@ function toast(msg){ const t=$('#toast'); t.textContent=msg; t.hidden=false; cle
 let pendingConfirm=null;
 function askConfirm(title,text,yesLabel,fn){
   pendingConfirm=fn;
-  openSheet(`<h3>${esc(title)}</h3>${text?`<p class="hint">${esc(text)}</p>`:''}<div class="row-actions"><button type="button" class="btn danger-solid" data-act="confirm-yes">${esc(yesLabel)}</button><button type="button" class="btn quiet" data-act="close">Cancel</button></div>`,'confirm');
+  openSheet(`<h3>${esc(title)}</h3>${text?`<p class="hint">${esc(text)}</p>`:''}<div class="row-actions"><button type="button" class="btn danger-solid" data-act="confirm-yes">${esc(yesLabel)}</button><button type="button" class="btn quiet" data-act="close">Abbrechen</button></div>`,'confirm');
 }
 const parseCache=new Map();
 function parsedOf(r){ if(!parseCache.has(r.text)) parseCache.set(r.text,parseLines(r.text)); return parseCache.get(r.text); }
 function recipe(id){ return state.recipes.find(r=>r.id===id); }
-function plainName(n){ return String(n).replace(/ \((can|jar)\)$/,''); }
+function plainName(n){ return String(n).replace(/ \((Dose|Glas)\)$/,''); }
 function packFor(key){ const o=state.overrides[key]; if(o&&o.pack) return o.pack; const d=DEFAULT_PACKS[String(key).replace(/^dose:/,'')]; return d?{size:d[0],base:d[1]}:null; }
 function packHint(it){
   const p=packFor(it.key); if(!p) return ''; const q=it.amounts[p.base]; if(!q) return '';
   const n=Math.max(1,Math.ceil(q/p.size-1e-9));
-  return p.base==='Stück'? `${n} × pack of ${p.size}` : `${n} × ${fmtAmt(p.size,p.base)}`;
+  return p.base==='Stück'? `${n} × ${p.size}er-Packung` : `${n} × ${fmtAmt(p.size,p.base)}`;
 }
 
 function pieceWeight(key){ const o=state.overrides[key]||state.overrides[String(key).replace(/^dose:/,'')]; if(o&&o.pw>0) return o.pw; return lookupKey(PIECE_G,key); }
@@ -582,7 +582,7 @@ function fromGrams(g,base,key){ if(base==='g') return g; if(base==='Stück'){ co
 function convertUnit(q,from,to,key){ if(from===to) return q; const g=toGrams(q,from,key); return g==null? null : fromGrams(g,to,key); }
 
 /* ---------- home stock ---------- */
-const STOCK_UNITS=[['g','g'],['kg','kg'],['ml','ml'],['l','l'],['Stück','Stück'],['Packung','Packung'],['Dose','Dose'],['Bund','Bund'],['EL','EL'],['TL','TL'],['plenty','Plenty, always have it']];
+const STOCK_UNITS=[['g','g'],['kg','kg'],['ml','ml'],['l','l'],['Stück','Stück'],['Packung','Packung'],['Dose','Dose'],['Bund','Bund'],['EL','EL'],['TL','TL'],['plenty','Reichlich, immer da']];
 function stockFor(key){ const k=String(key).replace(/^dose:/,''); return state.stock.filter(s=>s.key===k); }
 function makeStock(name,amount,unit,packSize,packBase){
   const s={id:sid(),key:normKey(name),name:cap(plainName(name)),unit,amount:unit==='plenty'?null:amount,base:null,qty:null};
@@ -594,7 +594,7 @@ function makeStock(name,amount,unit,packSize,packBase){
   return s;
 }
 function stockAmt(s){
-  if(s.base==='plenty') return 'Plenty';
+  if(s.base==='plenty') return 'Reichlich';
   if(s.unit==='Packung'){ const n=nice(s.amount); return s.packSize? `${n} Pck. à ${fmtAmt(s.packSize,s.packBase)}` : `${n} Pck.`; }
   if(WHOLE.has(s.base)) return (s.qty%1? nice(s.qty) : String(s.qty))+(s.base==='Stück'?' Stück':' '+((s.qty>1&&PLURAL[s.base])||s.base));
   return fmtAmt(s.qty,s.base);
@@ -608,21 +608,21 @@ function buildList(){
     const sw=state.swaps[l0.key];
     if(sw){ l={name:sw.name,key:sw.key,base:l0.base,qty:l0.qty!=null? l0.qty*(sw.x||1) : null}; from={key:l0.key,name:l0.name}; }
     let it=map.get(l.key);
-    if(!it){ it={key:l.key,name:(l.base==='Dose'||l.base==='Glas')? `${l.name} (${l.base==='Dose'?'can':'jar'})` : l.name,base:l.base,amounts:{},loose:false,sources:[],extraIds:[],from:[]}; map.set(l.key,it); }
+    if(!it){ it={key:l.key,name:(l.base==='Dose'||l.base==='Glas')? `${l.name} (${l.base==='Dose'?'Dose':'Glas'})` : l.name,base:l.base,amounts:{},loose:false,sources:[],extraIds:[],from:[]}; map.set(l.key,it); }
     if(l.qty!=null&&l.base) it.amounts[l.base]=(it.amounts[l.base]||0)+l.qty*f; else it.loose=true;
     if(src&&!it.sources.includes(src)) it.sources.push(src);
     if(extraId) it.extraIds.push(extraId);
     if(from&&!it.from.some(x=>x.key===from.key)) it.from.push(from);
   };
   for(const p of state.plan){ const r=recipe(p.recipeId); if(!r) continue; const f=(p.servings||r.servings||1)/(r.servings||1); for(const l of parsedOf(r)) add(l,f,r.title); }
-  for(const e of state.extras) for(const l of parseIngredient(e.text)) add(l,1,'Added by you',e.id);
+  for(const e of state.extras) for(const l of parseIngredient(e.text)) add(l,1,'Von dir hinzugefügt',e.id);
   const items=[...map.values()];
   for(const it of items){
     const o=state.overrides[it.key];
     it.cat=(o&&o.cat&&CATNAME[o.cat])? o.cat : autoCat(it.name,it.base);
     it.full=Object.assign({},it.amounts);
     const st=stockFor(it.key);
-    it.haveText=st.length? st.map(stockAmt).join(' + ')+' at home' : '';
+    it.haveText=st.length? st.map(stockAmt).join(' + ')+' zu Hause' : '';
     it.covered=false; it.partial=false; it.unmatched=false; it.approx=false;
     if(st.some(s=>s.base==='plenty')) it.covered=true;
     else if(st.length){
@@ -639,7 +639,7 @@ function buildList(){
         else { it.partial=true; it.amounts=rest; }
       }
     }
-    if(it.approx){ const w=pieceWeight(it.key), cw=lookupKey(CLOVE_G,it.key); it.estText= (cw&&w&&(it.full.Zehe!=null||st.some(x=>x.base==='Zehe')))? `estimated: 1 Knolle ≈ ${Math.round(w/cw)} Zehen` : w? `estimated: 1 Stück ≈ ${w} g` : 'estimated'; it.haveText+=' · estimate'; }
+    if(it.approx){ const w=pieceWeight(it.key), cw=lookupKey(CLOVE_G,it.key); it.estText= (cw&&w&&(it.full.Zehe!=null||st.some(x=>x.base==='Zehe')))? `geschätzt: 1 Knolle ≈ ${Math.round(w/cw)} Zehen` : w? `geschätzt: 1 Stück ≈ ${w} g` : 'geschätzt'; it.haveText+=' · geschätzt'; }
     if(state.need[it.key]){ it.amounts=Object.assign({},it.full); it.covered=false; it.partial=false; }
     it.atHome=it.covered;
     it.unavail=!!state.unavail[it.key];
@@ -654,103 +654,103 @@ let wake=null, homePrefill='';
 
 function rowHTML(it,mode){
   const pack=packHint(it), amt=amountText(it);
-  const swap=it.from.length? `<span class="swap">instead of ${esc(it.from.map(f=>f.name).join(', '))}</span>` : '';
-  if(mode==='home') return `<li class="item"><div class="tick"><span class="main"><span class="nm">${esc(it.name)}</span><span class="sub"><span class="have">${esc(it.haveText)}</span><span class="src">${esc(it.sources.join(' · '))}</span></span></span><span class="amt">${esc(amountText({amounts:it.full}))}</span></div><button type="button" class="btn ghost small need" data-act="need" data-key="${esc(it.key)}">Buy anyway</button></li>`;
+  const swap=it.from.length? `<span class="swap">statt ${esc(it.from.map(f=>f.name).join(', '))}</span>` : '';
+  if(mode==='home') return `<li class="item"><div class="tick"><span class="main"><span class="nm">${esc(it.name)}</span><span class="sub"><span class="have">${esc(it.haveText)}</span><span class="src">${esc(it.sources.join(' · '))}</span></span></span><span class="amt">${esc(amountText({amounts:it.full}))}</span></div><button type="button" class="btn ghost small need" data-act="need" data-key="${esc(it.key)}">Doch kaufen</button></li>`;
   const have=(it.partial||it.unmatched)&&it.haveText? `<span class="have">${esc(it.haveText)}</span>` : '';
-  return `<li class="item${it.done?' is-done':''}"><button type="button" class="tick" data-act="toggle" data-key="${esc(it.key)}" aria-pressed="${it.done}"><span class="box" aria-hidden="true"></span><span class="main"><span class="nm">${esc(it.name)}</span><span class="sub">${swap}${pack?`<span class="pack">${esc(pack)}</span>`:''}${have}<span class="src">${esc(it.sources.join(' · '))}</span></span></span><span class="amt">${esc(amt)}</span></button><button type="button" class="more" data-act="item" data-key="${esc(it.key)}" aria-label="Options and alternatives for ${esc(it.name)}">${ICON.dots}</button></li>`;
+  return `<li class="item${it.done?' is-done':''}"><button type="button" class="tick" data-act="toggle" data-key="${esc(it.key)}" aria-pressed="${it.done}"><span class="box" aria-hidden="true"></span><span class="main"><span class="nm">${esc(it.name)}</span><span class="sub">${swap}${pack?`<span class="pack">${esc(pack)}</span>`:''}${have}<span class="src">${esc(it.sources.join(' · '))}</span></span></span><span class="amt">${esc(amt)}</span></button><button type="button" class="more" data-act="item" data-key="${esc(it.key)}" aria-label="Optionen und Alternativen für ${esc(it.name)}">${ICON.dots}</button></li>`;
 }
 function renderTop(items){
   const top=$('#top');
   if(tab==='list'){
     const active=items.filter(i=>!i.atHome&&!i.unavail), done=active.filter(i=>i.done).length;
     const pct=active.length? Math.round(done/active.length*100):0;
-    top.innerHTML=`<div class="head"><div><div class="eyebrow">This week</div><h1>Shopping list</h1></div>${DOODLE}</div>
-    ${active.length?`<div class="progress"><div class="progress-text"><b>${done}</b> of ${active.length} in the cart</div><div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div></div>`:''}
-    <div class="tools"><button type="button" class="btn quiet small" data-act="copylist">Copy list</button>${('wakeLock' in navigator)?`<button type="button" class="btn quiet small" data-act="wake" aria-pressed="${!!wake}">${wake?'Screen stays on':'Keep screen on'}</button>`:''}<button type="button" class="btn quiet small" data-act="newtrip">New trip</button></div>`;
+    top.innerHTML=`<div class="head"><div><div class="eyebrow">Diese Woche</div><h1>Einkaufsliste</h1></div>${DOODLE}</div>
+    ${active.length?`<div class="progress"><div class="progress-text"><b>${done}</b> von ${active.length} im Wagen</div><div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div></div>`:''}
+    <div class="tools"><button type="button" class="btn quiet small" data-act="copylist">Liste kopieren</button>${('wakeLock' in navigator)?`<button type="button" class="btn quiet small" data-act="wake" aria-pressed="${!!wake}">${wake?'Bildschirm bleibt an':'Bildschirm anlassen'}</button>`:''}<button type="button" class="btn quiet small" data-act="newtrip">Neuer Einkauf</button></div>`;
   } else {
-    const t={week:['Plan','This week'],recipes:['Your collection','Recipes'],home:['Your stock','At home'],setup:['Your data','Backup']}[tab];
+    const t={week:['Planen','Diese Woche'],recipes:['Deine Sammlung','Rezepte'],home:['Dein Vorrat','Zu Hause'],setup:['Deine Daten','Backup']}[tab];
     top.innerHTML=`<div class="head"><div><div class="eyebrow">${t[0]}</div><h1>${t[1]}</h1></div>${DOODLE}</div>`;
   }
 }
 function viewList(items){
-  let h=`<form class="additem" data-form="extra"><label class="sr" for="extra-input">Add an item</label><input id="extra-input" name="t" autocomplete="off" enterkeyhint="done" placeholder="Add something else, e.g. 1 l Milch"><button class="btn small" type="submit">Add</button></form>`;
-  if(!items.length) return h+`<div class="empty">${DOODLE}<h2>Your list is empty</h2><p>Plan a few meals for the week and every ingredient lands here, sorted by aisle.</p><button class="btn" data-act="tab" data-tab="week">Plan the week</button></div>`;
+  let h=`<form class="additem" data-form="extra"><label class="sr" for="extra-input">Artikel hinzufügen</label><input id="extra-input" name="t" autocomplete="off" enterkeyhint="done" placeholder="Noch etwas, z. B. 1 l Milch"><button class="btn small" type="submit">Hinzu</button></form>`;
+  if(!items.length) return h+`<div class="empty">${DOODLE}<h2>Deine Liste ist leer</h2><p>Plane ein paar Gerichte für die Woche, dann landet jede Zutat hier, sortiert nach Gang.</p><button class="btn" data-act="tab" data-tab="week">Woche planen</button></div>`;
   const active=items.filter(i=>!i.atHome&&!i.unavail);
-  if(!active.length) h+=`<div class="empty">${DOODLE}<h2>Nothing left to buy</h2><p>Everything for this week is in the cart or already at home.</p></div>`;
+  if(!active.length) h+=`<div class="empty">${DOODLE}<h2>Nichts mehr zu kaufen</h2><p>Alles für diese Woche ist im Wagen oder schon zu Hause.</p></div>`;
   for(const cid of DEFAULT_ORDER){
     const g=active.filter(i=>i.cat===cid); if(!g.length) continue;
     g.sort((a,b)=>(a.done-b.done)||a.name.localeCompare(b.name,'de'));
     const left=g.filter(i=>!i.done).length;
-    h+=`<section class="aisle${left?'':' is-clear'}"><h2 class="tag">${aisleIcon(cid)}<span>${esc(CATNAME[cid])}</span><span class="rule"></span><span class="tag-count">${left?left+' left':'all done'}</span></h2><ul class="items">${g.map(i=>rowHTML(i)).join('')}</ul></section>`;
+    h+=`<section class="aisle${left?'':' is-clear'}"><h2 class="tag">${aisleIcon(cid)}<span>${esc(CATNAME[cid])}</span><span class="rule"></span><span class="tag-count">${left?left+' offen':'erledigt'}</span></h2><ul class="items">${g.map(i=>rowHTML(i)).join('')}</ul></section>`;
   }
   const un=items.filter(i=>i.unavail&&!i.atHome);
-  if(un.length) h+=`<section class="aisle unavail"><h2 class="tag"><span>Couldn’t get</span><span class="rule"></span><span class="tag-count">${un.length}</span></h2><ul class="items">${un.map(i=>rowHTML(i)).join('')}</ul></section>`;
-  if(active.length) h+=`<div class="endmark">${SPRIG}<span>that’s everything</span></div>`;
+  if(un.length) h+=`<section class="aisle unavail"><h2 class="tag"><span>Nicht bekommen</span><span class="rule"></span><span class="tag-count">${un.length}</span></h2><ul class="items">${un.map(i=>rowHTML(i)).join('')}</ul></section>`;
+  if(active.length) h+=`<div class="endmark">${SPRIG}<span>das war’s</span></div>`;
   const home=items.filter(i=>i.atHome);
-  if(home.length) h+=`<details class="home"><summary>Covered from home (${home.length})</summary><ul class="items">${home.map(i=>rowHTML(i,'home')).join('')}</ul></details>`;
+  if(home.length) h+=`<details class="home"><summary>Schon zu Hause (${home.length})</summary><ul class="items">${home.map(i=>rowHTML(i,'home')).join('')}</ul></details>`;
   return h;
 }
 function viewWeek(){
   const n=state.plan.length, cnt=buildList().filter(i=>!i.atHome).length;
-  let h=`<p class="lede">${n?`${n} meal${n>1?'s':''} planned, ${cnt} item${cnt!==1?'s':''} to buy.`:'Nothing planned yet. Put recipes on days and your shopping list builds itself.'}</p>`;
+  let h=`<p class="lede">${n?`${n} Gericht${n>1?'e':''} geplant, ${cnt} Artikel zu kaufen.`:'Noch nichts geplant. Leg Rezepte auf Tage, dann entsteht die Einkaufsliste von selbst.'}</p>`;
   DAYS.forEach((d,i)=>{
     const meals=state.plan.filter(p=>p.day===i);
-    h+=`<section class="day${meals.length?'':' is-empty'}"><div class="day-head"><h2>${d}</h2><button type="button" class="btn ghost small" data-act="addmeal" data-day="${i}">+ Add</button></div>${meals.map(mealHTML).join('')}</section>`;
+    h+=`<section class="day${meals.length?'':' is-empty'}"><div class="day-head"><h2>${d}</h2><button type="button" class="btn ghost small" data-act="addmeal" data-day="${i}">+ Hinzu</button></div>${meals.map(mealHTML).join('')}</section>`;
   });
-  if(n) h+=`<div class="row-actions"><button type="button" class="btn" data-act="tab" data-tab="list">Open shopping list</button><button type="button" class="btn danger" data-act="clearweek">Clear week</button></div>`;
+  if(n) h+=`<div class="row-actions"><button type="button" class="btn" data-act="tab" data-tab="list">Zur Einkaufsliste</button><button type="button" class="btn danger" data-act="clearweek">Woche leeren</button></div>`;
   return h;
 }
 function mealHTML(p){
   const r=recipe(p.recipeId); if(!r) return '';
-  const meta=p.servings===r.servings? `As in the recipe` : `Recipe is for ${r.servings}, amounts scaled`;
-  return `<div class="meal"><div class="meal-main"><span class="meal-title">${esc(r.title)}${r.example?'<span class="badge">Example</span>':''}</span><span class="meal-meta">${meta}</span></div><div class="stepper" role="group" aria-label="Persons for ${esc(r.title)}"><button type="button" data-act="meal-dec" data-id="${p.id}" aria-label="Fewer persons">−</button><span class="stepper-val"><b>${p.servings}</b> pers.</span><button type="button" data-act="meal-inc" data-id="${p.id}" aria-label="More persons">+</button></div><button type="button" class="icon-btn" data-act="meal-rm" data-id="${p.id}" aria-label="Remove ${esc(r.title)}">${ICON.x}</button></div>`;
+  const meta=p.servings===r.servings? `Wie im Rezept` : `Rezept für ${r.servings}, Mengen umgerechnet`;
+  return `<div class="meal"><div class="meal-main"><span class="meal-title">${esc(r.title)}${r.example?'<span class="badge">Beispiel</span>':''}</span><span class="meal-meta">${meta}</span></div><div class="stepper" role="group" aria-label="Personen für ${esc(r.title)}"><button type="button" data-act="meal-dec" data-id="${p.id}" aria-label="Weniger Personen">−</button><span class="stepper-val"><b>${p.servings}</b> Pers.</span><button type="button" data-act="meal-inc" data-id="${p.id}" aria-label="Mehr Personen">+</button></div><button type="button" class="icon-btn" data-act="meal-rm" data-id="${p.id}" aria-label="${esc(r.title)} entfernen">${ICON.x}</button></div>`;
 }
 let recSel=null;
 function viewRecipes(){
-  let h=`<div class="import"><div><h2>Save a recipe once, plan it any week</h2><ol class="steps"><li>Give it a <b>name</b> and the <b>number of persons</b>.</li><li>In the Kenwood app, open <b>Ingredients</b>, tap the <b>shopping cart</b> icon and share the list as text.</li><li>Paste it in. Amounts, units and aisles are read for you.</li></ol></div><button type="button" class="btn" data-act="recipe-new">Add recipe</button></div>`;
-  if(!state.recipes.length){ recSel=null; return h+`<div class="empty">${DOODLE}<h2>No recipes yet</h2><p>Save your first one from the Kenwood app. Next time you plan, just pick it.</p></div>`; }
+  let h=`<div class="import"><div><h2>Einmal speichern, jede Woche planen</h2><ol class="steps"><li>Gib einen <b>Namen</b> und die <b>Personenzahl</b> ein.</li><li>Öffne in der Kenwood-App die <b>Zutaten</b>, tippe auf das <b>Einkaufswagen</b>-Symbol und teile die Liste als Text.</li><li>Füge sie hier ein. Mengen, Einheiten und Gänge werden automatisch erkannt.</li></ol></div><button type="button" class="btn" data-act="recipe-new">Rezept hinzufügen</button></div>`;
+  if(!state.recipes.length){ recSel=null; return h+`<div class="empty">${DOODLE}<h2>Noch keine Rezepte</h2><p>Speichere dein erstes aus der Kenwood-App. Beim nächsten Planen wählst du es einfach aus.</p></div>`; }
   const sel=recSel, n=state.recipes.length;
   if(sel) for(const id of [...sel]) if(!recipe(id)) sel.delete(id);
-  h+= sel? `<div class="selbar"><button type="button" class="btn quiet small" data-act="sel-all">${sel.size===n?'Unselect all':'Select all'}</button><span class="selcount">${sel.size} of ${n} selected</span><button type="button" class="btn ghost small" data-act="sel-cancel">Done</button></div>`
-         : `<div class="selbar"><span class="selcount">${n} recipe${n!==1?'s':''}</span><button type="button" class="btn ghost small" data-act="sel-start">Select</button></div>`;
+  h+= sel? `<div class="selbar"><button type="button" class="btn quiet small" data-act="sel-all">${sel.size===n?'Keine auswählen':'Alle auswählen'}</button><span class="selcount">${sel.size} von ${n} ausgewählt</span><button type="button" class="btn ghost small" data-act="sel-cancel">Fertig</button></div>`
+         : `<div class="selbar"><span class="selcount">${n} Rezept${n!==1?'e':''}</span><button type="button" class="btn ghost small" data-act="sel-start">Auswählen</button></div>`;
   h+=`<ul class="recipes">${state.recipes.map(r=>{
     const cnt=parsedOf(r).length, planned=state.plan.filter(p=>p.recipeId===r.id).length;
-    const meta=`<span class="recipe-title">${esc(r.title)}${r.example?'<span class="badge">Example</span>':''}</span><span class="recipe-meta">${r.servings} persons · ${cnt} ingredient${cnt!==1?'s':''}${planned?` · planned ${planned}×`:''}</span>`;
+    const meta=`<span class="recipe-title">${esc(r.title)}${r.example?'<span class="badge">Beispiel</span>':''}</span><span class="recipe-meta">${r.servings} Personen · ${cnt} Zutat${cnt!==1?'en':''}${planned?` · ${planned}× geplant`:''}</span>`;
     if(sel) return `<li class="recipe"><button type="button" class="selrow" data-act="sel-toggle" data-id="${r.id}" aria-pressed="${sel.has(r.id)}"><span class="box sq" aria-hidden="true"></span><span class="main">${meta}</span></button></li>`;
-    return `<li class="recipe"><div class="main">${meta}</div><div class="row-actions"><button type="button" class="btn small" data-act="addmeal" data-recipe="${r.id}">Add to week</button><button type="button" class="btn quiet small" data-act="recipe-edit" data-id="${r.id}">Edit</button><button type="button" class="btn danger small" data-act="recipe-del" data-id="${r.id}">Delete</button></div></li>`;
+    return `<li class="recipe"><div class="main">${meta}</div><div class="row-actions"><button type="button" class="btn small" data-act="addmeal" data-recipe="${r.id}">Zur Woche</button><button type="button" class="btn quiet small" data-act="recipe-edit" data-id="${r.id}">Bearbeiten</button><button type="button" class="btn danger small" data-act="recipe-del" data-id="${r.id}">Löschen</button></div></li>`;
   }).join('')}</ul>`;
-  if(sel) h+=`<div class="selspacer"></div><div class="selactions"><div class="selactions-inner"><button type="button" class="btn" data-act="sel-week"${sel.size?'':' disabled'}>Add to week</button><button type="button" class="btn danger-solid" data-act="sel-del"${sel.size?'':' disabled'}>Delete${sel.size?` (${sel.size})`:''}</button></div></div>`;
-  else if(state.recipes.some(r=>r.example)||state.stock.some(s=>s.example)) h+=`<p class="hint">The examples show how the list works. <button type="button" class="textlink" data-act="rm-examples">Remove examples</button></p>`;
+  if(sel) h+=`<div class="selspacer"></div><div class="selactions"><div class="selactions-inner"><button type="button" class="btn" data-act="sel-week"${sel.size?'':' disabled'}>Zur Woche</button><button type="button" class="btn danger-solid" data-act="sel-del"${sel.size?'':' disabled'}>Löschen${sel.size?` (${sel.size})`:''}</button></div></div>`;
+  else if(state.recipes.some(r=>r.example)||state.stock.some(s=>s.example)) h+=`<p class="hint">Die Beispiele zeigen, wie die Liste funktioniert. <button type="button" class="textlink" data-act="rm-examples">Beispiele entfernen</button></p>`;
   return h;
 }
 function stockForm(p,s,label){
   const unit=s?s.unit:'g', prefill=s? s.name : (p==='hs'? homePrefill : '');
   return `<form class="stockform" data-form="stock" data-p="${p}"${s?` data-id="${s.id}"`:''}>
-  <div class="field"><label for="${p}-name">Ingredient</label><input id="${p}-name" name="ing" list="ing-names" autocomplete="off" data-stockname="${p}" value="${esc(prefill)}" placeholder="e.g. Mehl"></div>
-  <div class="field"><span class="label">Amount</span><div class="inline"><label class="sr" for="${p}-amt">Amount</label><input id="${p}-amt" name="amount" type="text" inputmode="decimal" autocomplete="off" value="${s&&s.amount!=null?esc(String(s.amount).replace('.',',')):''}" placeholder="500" style="max-width:110px"${unit==='plenty'?' disabled':''}><label class="sr" for="${p}-unit">Unit</label><select id="${p}-unit" name="unit" data-unit="${p}">${STOCK_UNITS.map(([v,l])=>`<option value="${v}"${v===unit?' selected':''}>${l}</option>`).join('')}</select></div></div>
-  <div class="field" id="${p}-packrow"${unit==='Packung'?'':' hidden'}><span class="label">One Packung contains</span><div class="inline"><label class="sr" for="${p}-psize">Pack size</label><input id="${p}-psize" name="psize" type="text" inputmode="decimal" autocomplete="off" value="${s&&s.packSize?esc(String(s.packSize).replace('.',',')):''}" placeholder="250" style="max-width:110px"><label class="sr" for="${p}-pbase">Pack unit</label><select id="${p}-pbase" name="pbase">${['g','ml','Stück'].map(v=>`<option${s&&s.packBase===v?' selected':''}>${v}</option>`).join('')}</select></div><p class="hint">Leave it empty if you don’t know. It then only counts against recipes that also say “Packung”.</p></div>
-  <div class="row-actions"><button class="btn" type="submit">${label}</button>${s?`<button type="button" class="btn danger" data-act="stock-rm" data-id="${s.id}">Remove from stock</button>`:''}</div></form>`;
+  <div class="field"><label for="${p}-name">Zutat</label><input id="${p}-name" name="ing" list="ing-names" autocomplete="off" data-stockname="${p}" value="${esc(prefill)}" placeholder="z. B. Mehl"></div>
+  <div class="field"><span class="label">Menge</span><div class="inline"><label class="sr" for="${p}-amt">Menge</label><input id="${p}-amt" name="amount" type="text" inputmode="decimal" autocomplete="off" value="${s&&s.amount!=null?esc(String(s.amount).replace('.',',')):''}" placeholder="500" style="max-width:110px"${unit==='plenty'?' disabled':''}><label class="sr" for="${p}-unit">Einheit</label><select id="${p}-unit" name="unit" data-unit="${p}">${STOCK_UNITS.map(([v,l])=>`<option value="${v}"${v===unit?' selected':''}>${l}</option>`).join('')}</select></div></div>
+  <div class="field" id="${p}-packrow"${unit==='Packung'?'':' hidden'}><span class="label">Eine Packung enthält</span><div class="inline"><label class="sr" for="${p}-psize">Packungsgröße</label><input id="${p}-psize" name="psize" type="text" inputmode="decimal" autocomplete="off" value="${s&&s.packSize?esc(String(s.packSize).replace('.',',')):''}" placeholder="250" style="max-width:110px"><label class="sr" for="${p}-pbase">Packungseinheit</label><select id="${p}-pbase" name="pbase">${['g','ml','Stück'].map(v=>`<option${s&&s.packBase===v?' selected':''}>${v}</option>`).join('')}</select></div><p class="hint">Leer lassen, wenn du es nicht weißt. Dann zählt es nur bei Rezepten, die auch „Packung“ angeben.</p></div>
+  <div class="row-actions"><button class="btn" type="submit">${label}</button>${s?`<button type="button" class="btn danger" data-act="stock-rm" data-id="${s.id}">Aus dem Vorrat entfernen</button>`:''}</div></form>`;
 }
 function viewHome(){
   const items=buildList(); const byKey=new Map(items.map(i=>[i.key.replace(/^dose:/,''),i]));
   const names=[...new Set(state.recipes.flatMap(r=>parsedOf(r).map(l=>l.name)))].sort((a,b)=>a.localeCompare(b,'de'));
-  let h=`<p class="lede">Add what you already have. It comes off your shopping list automatically, and your recipes stay exactly as they are.</p>
-  <div class="import">${stockForm('hs',null,'Add to stock')}</div><datalist id="ing-names">${names.map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>`;
-  if(!state.stock.length) return h+`<div class="empty">${DOODLE}<h2>Nothing in stock yet</h2><p>Add flour, rice, spices or whatever is in your cupboard.</p></div>`;
+  let h=`<p class="lede">Trag ein, was du schon hast. Es wird automatisch von der Einkaufsliste abgezogen, deine Rezepte bleiben unverändert.</p>
+  <div class="import">${stockForm('hs',null,'Zum Vorrat hinzufügen')}</div><datalist id="ing-names">${names.map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>`;
+  if(!state.stock.length) return h+`<div class="empty">${DOODLE}<h2>Noch nichts im Vorrat</h2><p>Trag Mehl, Reis, Gewürze oder alles andere aus deinem Schrank ein.</p></div>`;
   const rows=state.stock.map(s=>({s,cat:autoCat(s.name,s.base==='Dose'?'Dose':null)}));
   for(const cid of DEFAULT_ORDER){
     const g=rows.filter(r=>r.cat===cid); if(!g.length) continue;
     g.sort((a,b)=>a.s.name.localeCompare(b.s.name,'de'));
     h+=`<section class="aisle"><h2 class="tag">${aisleIcon(cid)}<span>${esc(CATNAME[cid])}</span><span class="rule"></span><span class="tag-count">${g.length}</span></h2><ul class="items">${g.map(({s})=>{
       const it=byKey.get(s.key); let note='';
-      if(it){ const full=amountText({amounts:it.full}); note= it.covered? `This week needs ${full||'some'} · covered${it.approx?` (${it.estText})`:''}` : it.unmatched? `This week needs ${full} · different unit, check yourself` : it.partial? `This week needs ${full} · buy ${amountText(it)} more${it.approx?` (${it.estText})`:''}` : ''; }
-      return `<li class="item"><div class="tick"><span class="main"><span class="nm">${esc(s.name)}${s.example?'<span class="badge">Example</span>':''}</span>${note?`<span class="sub"><span class="src">${esc(note)}</span></span>`:''}</span><span class="amt">${esc(stockAmt(s))}</span></div><button type="button" class="more" data-act="stock-edit" data-id="${s.id}" aria-label="Edit ${esc(s.name)}">${ICON.dots}</button></li>`;
+      if(it){ const full=amountText({amounts:it.full}); note= it.covered? `Diese Woche: ${full||'etwas'} · gedeckt${it.approx?` (${it.estText})`:''}` : it.unmatched? `Diese Woche: ${full} · andere Einheit, bitte selbst prüfen` : it.partial? `Diese Woche: ${full} · noch ${amountText(it)} kaufen${it.approx?` (${it.estText})`:''}` : ''; }
+      return `<li class="item"><div class="tick"><span class="main"><span class="nm">${esc(s.name)}${s.example?'<span class="badge">Beispiel</span>':''}</span>${note?`<span class="sub"><span class="src">${esc(note)}</span></span>`:''}</span><span class="amt">${esc(stockAmt(s))}</span></div><button type="button" class="more" data-act="stock-edit" data-id="${s.id}" aria-label="${esc(s.name)} bearbeiten">${ICON.dots}</button></li>`;
     }).join('')}</ul></section>`;
   }
   return h;
 }
 function viewSetup(){
-  return `<section class="panel"><h2>Your data</h2><div class="sync" data-s="synced"><span class="led" aria-hidden="true"></span><span>Saved on this phone only. Nothing is sent anywhere. Copy a backup now and then and keep the text somewhere safe, for example in your notes.</span></div><p class="hint">Works without signal once the app has been opened one time. On iPhone, always open it from the home-screen icon: Safari and the home-screen app keep separate data.</p><div class="row-actions"><button type="button" class="btn quiet small" data-act="backup-copy">Copy backup</button><button type="button" class="btn quiet small" data-act="backup-restore">Restore from backup</button></div></section>`;
+  return `<section class="panel"><h2>Deine Daten</h2><div class="sync" data-s="synced"><span class="led" aria-hidden="true"></span><span>Nur auf diesem Handy gespeichert, nichts wird irgendwohin gesendet. Kopiere ab und zu ein Backup und bewahre den Text sicher auf, zum Beispiel in deinen Notizen.</span></div><p class="hint">Funktioniert ohne Empfang, sobald die App einmal geöffnet wurde. Auf dem iPhone immer über das Symbol auf dem Home-Bildschirm öffnen: Safari und die Home-Bildschirm-App speichern getrennt.</p><div class="row-actions"><button type="button" class="btn quiet small" data-act="backup-copy">Backup kopieren</button><button type="button" class="btn quiet small" data-act="backup-restore">Backup wiederherstellen</button></div></section>`;
 }
 function renderMain(){
   const items=tab==='list'? buildList() : null;
@@ -759,8 +759,8 @@ function renderMain(){
 }
 function renderTabs(){
   const left=buildList().filter(i=>!i.atHome&&!i.unavail&&!i.done).length;
-  const T=[['list','List',ICON.list],['week','Week',ICON.week],['recipes','Recipes',ICON.recipes],['home','At home',ICON.home],['setup','Backup',ICON.setup]];
-  $('#tabs').innerHTML=T.map(([id,l,ic])=>`<button type="button" data-act="tab" data-tab="${id}"${tab===id?' aria-current="page"':''}>${ic}<span>${l}</span>${id==='list'&&left?`<span class="count" aria-label="${left} items left">${left}</span>`:''}</button>`).join('');
+  const T=[['list','Liste',ICON.list],['week','Woche',ICON.week],['recipes','Rezepte',ICON.recipes],['home','Zu Hause',ICON.home],['setup','Backup',ICON.setup]];
+  $('#tabs').innerHTML=T.map(([id,l,ic])=>`<button type="button" data-act="tab" data-tab="${id}"${tab===id?' aria-current="page"':''}>${ic}<span>${l}</span>${id==='list'&&left?`<span class="count" aria-label="${left} Artikel offen">${left}</span>`:''}</button>`).join('');
 }
 function render(){ renderMain(); renderTabs(); }
 
@@ -769,7 +769,7 @@ let sheetGen=0, sheetCtx=null;
 function openSheet(html,ctx){
   sheetGen++; sheetCtx=ctx||null;
   const sh=$('#sheet'), sc=$('#scrim');
-  sh.innerHTML=`<div class="grab" aria-hidden="true"></div><button type="button" class="icon-btn close" data-act="close" aria-label="Close">${ICON.x}</button>`+html;
+  sh.innerHTML=`<div class="grab" aria-hidden="true"></div><button type="button" class="icon-btn close" data-act="close" aria-label="Schließen">${ICON.x}</button>`+html;
   sh.hidden=false; sc.hidden=false;
   requestAnimationFrame(()=>{ sh.classList.add('open'); sc.classList.add('open'); });
 }
@@ -784,20 +784,20 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#sheet').hidde
 function openItemSheet(key){
   const it=buildList().find(i=>i.key===key); if(!it){ closeSheet(); return; }
   const p=packFor(key), packBase=(p&&p.base)||Object.keys(it.full).find(b=>b==='g'||b==='ml'||b==='Stück');
-  const unitLbl={g:'g',ml:'ml','Stück':'pieces'}[packBase];
+  const unitLbl={g:'g',ml:'ml','Stück':'Stück'}[packBase];
   const need=amountText(it), full=amountText({amounts:it.full});
   const swapped=it.from.length>0, subs=swapped? [] : findSubs(key);
   let altHTML='';
-  if(swapped) altHTML=`<div class="swapbox"><span>On your list instead of <b>${esc(it.from.map(f=>f.name).join(', '))}</b>. The recipe is unchanged.</span><button type="button" class="btn quiet small" data-act="alt-undo" data-key="${esc(key)}">Undo swap</button></div>`;
-  else altHTML=`<div class="field"><span class="label">Alternatives</span>${subs.length?`<ul class="alts">${subs.map((a,i)=>{ const home=stockFor(normKey(a.n)).length>0; return `<li><div class="alt-main"><span class="alt-name">${esc(a.n)}${home?' <span class="have">at home</span>':''}</span>${a.t?`<span class="hint">${esc(a.t)}</span>`:''}</div>${a.info?'<span class="tip">Tip</span>':`<button type="button" class="btn quiet small" data-act="alt-use" data-key="${esc(key)}" data-i="${i}">Use instead</button>`}</li>`; }).join('')}</ul>`:`<p class="hint">No saved alternatives for this one yet.</p>`}
-  <form class="inline" data-form="alt-custom" data-key="${esc(key)}"><label class="sr" for="alt-own">Your own replacement</label><input id="alt-own" name="n" autocomplete="off" placeholder="Or type your own replacement"><button class="btn small" type="submit">Use</button></form><p class="hint">Only the shopping list changes. Your recipe stays as it is.</p></div>`;
-  openSheet(`<h3>${esc(it.name)}</h3>${need?`<p class="amtline">${esc(need)}${it.partial?' still to buy':''}</p>`:''}
-  <p class="hint">${it.haveText?`${esc(it.haveText)}. `:''}For ${esc(it.sources.join(', '))}${full&&need!==full?`, recipes need ${esc(full)} in total`:''}.</p>
+  if(swapped) altHTML=`<div class="swapbox"><span>Auf der Liste statt <b>${esc(it.from.map(f=>f.name).join(', '))}</b>. Das Rezept bleibt unverändert.</span><button type="button" class="btn quiet small" data-act="alt-undo" data-key="${esc(key)}">Tausch rückgängig</button></div>`;
+  else altHTML=`<div class="field"><span class="label">Alternativen</span>${subs.length?`<ul class="alts">${subs.map((a,i)=>{ const home=stockFor(normKey(a.n)).length>0; return `<li><div class="alt-main"><span class="alt-name">${esc(a.n)}${home?' <span class="have">zu Hause</span>':''}</span>${a.t?`<span class="hint">${esc(a.t)}</span>`:''}</div>${a.info?'<span class="tip">Tipp</span>':`<button type="button" class="btn quiet small" data-act="alt-use" data-key="${esc(key)}" data-i="${i}">Stattdessen</button>`}</li>`; }).join('')}</ul>`:`<p class="hint">Für diese Zutat sind noch keine Alternativen hinterlegt.</p>`}
+  <form class="inline" data-form="alt-custom" data-key="${esc(key)}"><label class="sr" for="alt-own">Eigener Ersatz</label><input id="alt-own" name="n" autocomplete="off" placeholder="Oder eigenen Ersatz eingeben"><button class="btn small" type="submit">Nehmen</button></form><p class="hint">Nur die Einkaufsliste ändert sich. Dein Rezept bleibt, wie es ist.</p></div>`;
+  openSheet(`<h3>${esc(it.name)}</h3>${need?`<p class="amtline">${esc(need)}${it.partial?' noch zu kaufen':''}</p>`:''}
+  <p class="hint">${it.haveText?`${esc(it.haveText)}. `:''}Für ${esc(it.sources.join(', '))}${full&&need!==full?`, Rezepte brauchen insgesamt ${esc(full)}`:''}.</p>
   ${altHTML}
-  <div class="row-actions"><button type="button" class="btn quiet" data-act="homesome" data-key="${esc(key)}">I have some at home</button><button type="button" class="btn quiet" data-act="tohome" data-key="${esc(key)}">Always have plenty</button><button type="button" class="btn quiet" data-act="unavail" data-key="${esc(key)}">${it.unavail?'Got it after all':'Couldn’t get it'}</button>${it.extraIds.length?`<button type="button" class="btn danger" data-act="rmextra" data-key="${esc(key)}">Remove from list</button>`:''}</div>
-  <div class="field"><span class="label">Aisle</span><div class="chips">${CATS.map(c=>`<button type="button" class="chip" data-act="setcat" data-key="${esc(key)}" data-cat="${c.id}" aria-pressed="${it.cat===c.id}">${esc(c.name)}</button>`).join('')}</div></div>
-  ${(it.full['Stück']!=null||it.full.g!=null||it.full.Zehe!=null)?`<form class="field" data-form="pw" data-key="${esc(key)}"><label for="pw-size">One piece weighs about</label><div class="inline"><input id="pw-size" name="pw" type="text" inputmode="decimal" autocomplete="off" value="${pieceWeight(key)||''}" placeholder="e.g. 100" style="max-width:120px"><span class="unit">g</span><button class="btn small" type="submit">Save</button></div><p class="hint">Used when your stock is in pieces and the recipe in grams, or the other way round.${it.approx?` Right now: ${esc(it.estText)}.`:''}</p></form>`:''}
-  ${unitLbl?`<form class="field" data-form="pack" data-key="${esc(key)}" data-base="${packBase}"><label for="pack-size">Pack size in the shop</label><div class="inline"><input id="pack-size" name="psize" type="text" inputmode="decimal" autocomplete="off" value="${p?esc(String(p.size)):''}" placeholder="e.g. 250" style="max-width:120px"><span class="unit">${unitLbl}</span><button class="btn small" type="submit">Save</button></div><p class="hint">Shows how many packs to grab, like “2 × 200 ml”.</p></form>`:''}`);
+  <div class="row-actions"><button type="button" class="btn quiet" data-act="homesome" data-key="${esc(key)}">Habe etwas zu Hause</button><button type="button" class="btn quiet" data-act="tohome" data-key="${esc(key)}">Immer reichlich da</button><button type="button" class="btn quiet" data-act="unavail" data-key="${esc(key)}">${it.unavail?'Doch bekommen':'Nicht bekommen'}</button>${it.extraIds.length?`<button type="button" class="btn danger" data-act="rmextra" data-key="${esc(key)}">Von der Liste entfernen</button>`:''}</div>
+  <div class="field"><span class="label">Gang</span><div class="chips">${CATS.map(c=>`<button type="button" class="chip" data-act="setcat" data-key="${esc(key)}" data-cat="${c.id}" aria-pressed="${it.cat===c.id}">${esc(c.name)}</button>`).join('')}</div></div>
+  ${(it.full['Stück']!=null||it.full.g!=null||it.full.Zehe!=null)?`<form class="field" data-form="pw" data-key="${esc(key)}"><label for="pw-size">Ein Stück wiegt etwa</label><div class="inline"><input id="pw-size" name="pw" type="text" inputmode="decimal" autocomplete="off" value="${pieceWeight(key)||''}" placeholder="z. B. 100" style="max-width:120px"><span class="unit">g</span><button class="btn small" type="submit">Speichern</button></div><p class="hint">Wird genutzt, wenn der Vorrat in Stück und das Rezept in Gramm angegeben ist, oder umgekehrt.${it.approx?` Aktuell: ${esc(it.estText)}.`:''}</p></form>`:''}
+  ${unitLbl?`<form class="field" data-form="pack" data-key="${esc(key)}" data-base="${packBase}"><label for="pack-size">Packungsgröße im Laden</label><div class="inline"><input id="pack-size" name="psize" type="text" inputmode="decimal" autocomplete="off" value="${p?esc(String(p.size)):''}" placeholder="z. B. 250" style="max-width:120px"><span class="unit">${unitLbl}</span><button class="btn small" type="submit">Speichern</button></div><p class="hint">Zeigt, wie viele Packungen du nimmst, z. B. „2 × 200 ml“.</p></form>`:''}`);
 }
 
 let mealDraft=null;
@@ -811,13 +811,13 @@ function openMealSheet(opts){
 function drawMealSheet(){
   const d=mealDraft, r=recipe(d.recipeId);
   const many=state.recipes.length>6;
-  openSheet(`<h3>Add to the week</h3>
-  <div class="field"><div class="day-head"><span class="label" id="md-rl">Pick a saved recipe</span><button type="button" class="btn ghost small" data-act="md-newrecipe">+ New recipe</button></div>
-  ${many?`<label class="sr" for="md-filter">Search recipes</label><div class="inline"><input id="md-filter" autocomplete="off" placeholder="Search your recipes" value="${esc(d.q)}"></div>`:''}
-  <ul class="pick" id="md-pick" aria-labelledby="md-rl">${state.recipes.map(x=>`<li data-t="${esc(fold(x.title))}"><button type="button" data-act="md-recipe" data-id="${x.id}" aria-pressed="${x.id===d.recipeId}">${esc(x.title)} <span class="hint">· ${x.servings} pers.</span></button></li>`).join('')}</ul></div>
-  <div class="field"><span class="label">Day</span><div class="chips">${DAYS.map((n,i)=>`<button type="button" class="chip" data-act="md-day" data-day="${i}" aria-pressed="${i===d.day}">${i===7?n:n.slice(0,3)}</button>`).join('')}</div></div>
-  <div class="field"><span class="label" id="md-pl">Cooking for</span><div class="inline"><div class="stepper" role="group" aria-labelledby="md-pl"><button type="button" data-act="md-step" data-d="-1" aria-label="Fewer persons">−</button><span class="stepper-val"><b>${d.servings}</b> pers.</span><button type="button" data-act="md-step" data-d="1" aria-label="More persons">+</button></div><span class="hint">Recipe is for ${r.servings}</span></div></div>
-  <div><button type="button" class="btn" data-act="md-save">Add ${esc(r.title)}</button></div>`,'meal');
+  openSheet(`<h3>Zur Woche hinzufügen</h3>
+  <div class="field"><div class="day-head"><span class="label" id="md-rl">Gespeichertes Rezept wählen</span><button type="button" class="btn ghost small" data-act="md-newrecipe">+ Neues Rezept</button></div>
+  ${many?`<label class="sr" for="md-filter">Rezepte suchen</label><div class="inline"><input id="md-filter" autocomplete="off" placeholder="Rezepte durchsuchen" value="${esc(d.q)}"></div>`:''}
+  <ul class="pick" id="md-pick" aria-labelledby="md-rl">${state.recipes.map(x=>`<li data-t="${esc(fold(x.title))}"><button type="button" data-act="md-recipe" data-id="${x.id}" aria-pressed="${x.id===d.recipeId}">${esc(x.title)} <span class="hint">· ${x.servings} Pers.</span></button></li>`).join('')}</ul></div>
+  <div class="field"><span class="label">Tag</span><div class="chips">${DAYS.map((n,i)=>`<button type="button" class="chip" data-act="md-day" data-day="${i}" aria-pressed="${i===d.day}">${i===7?n:n.slice(0,2)}</button>`).join('')}</div></div>
+  <div class="field"><span class="label" id="md-pl">Kochen für</span><div class="inline"><div class="stepper" role="group" aria-labelledby="md-pl"><button type="button" data-act="md-step" data-d="-1" aria-label="Weniger Personen">−</button><span class="stepper-val"><b>${d.servings}</b> Pers.</span><button type="button" data-act="md-step" data-d="1" aria-label="Mehr Personen">+</button></div><span class="hint">Rezept für ${r.servings}</span></div></div>
+  <div><button type="button" class="btn" data-act="md-save">${esc(r.title)} hinzufügen</button></div>`,'meal');
   filterMealPick();
 }
 function filterMealPick(){
@@ -830,12 +830,12 @@ function openRecipeSheet(id,opts){
   const r=id? recipe(id):null;
   const returnDay=opts&&opts.returnDay!=null? opts.returnDay : null;
   recipeDraft={id:r?r.id:null,servings:r?r.servings:4,servTouched:!!r,returnDay};
-  const saveLbl=r? 'Save changes' : returnDay==null? 'Save recipe' : returnDay===7? 'Save and add to the week' : `Save and add to ${DAYS[returnDay]}`;
-  openSheet(`<h3>${r?'Edit recipe':'New recipe'}</h3>
-  <div class="field"><label for="r-title">1. Recipe name</label><input id="r-title" autocomplete="off" enterkeyhint="next" value="${r?esc(r.title):''}" placeholder="e.g. Frische Sommerrollen"></div>
-  <div class="field"><span class="label" id="r-serv-l">2. Number of persons</span><div class="inline"><div class="stepper" role="group" aria-labelledby="r-serv-l"><button type="button" data-act="rd-step" data-d="-1" aria-label="Fewer persons">−</button><span class="stepper-val" id="r-serv"><b>${recipeDraft.servings}</b> pers.</span><button type="button" data-act="rd-step" data-d="1" aria-label="More persons">+</button></div><span class="hint">As written in the Kenwood recipe</span></div></div>
-  <div class="field"><label for="r-text">3. Ingredients</label><p class="hint">In the Kenwood app: <b>Ingredients</b> → <b>shopping cart</b> icon → share as text, then paste it here.</p><textarea id="r-text" placeholder="One ingredient per line, for example:&#10;&#10;400 g Champignons&#10;1 Zwiebel&#10;2 EL Olivenöl">${r?esc(r.text):''}</textarea></div>
-  <div class="field"><span class="label" id="r-count">Preview</span><ul class="preview" id="r-preview" aria-labelledby="r-count"></ul></div>
+  const saveLbl=r? 'Änderungen speichern' : returnDay==null? 'Rezept speichern' : returnDay===7? 'Speichern und zur Woche' : `Speichern und auf ${DAYS[returnDay]}`;
+  openSheet(`<h3>${r?'Rezept bearbeiten':'Neues Rezept'}</h3>
+  <div class="field"><label for="r-title">1. Name des Rezepts</label><input id="r-title" autocomplete="off" enterkeyhint="next" value="${r?esc(r.title):''}" placeholder="z. B. Frische Sommerrollen"></div>
+  <div class="field"><span class="label" id="r-serv-l">2. Anzahl Personen</span><div class="inline"><div class="stepper" role="group" aria-labelledby="r-serv-l"><button type="button" data-act="rd-step" data-d="-1" aria-label="Weniger Personen">−</button><span class="stepper-val" id="r-serv"><b>${recipeDraft.servings}</b> Pers.</span><button type="button" data-act="rd-step" data-d="1" aria-label="Mehr Personen">+</button></div><span class="hint">Wie im Kenwood-Rezept angegeben</span></div></div>
+  <div class="field"><label for="r-text">3. Zutaten</label><p class="hint">In der Kenwood-App: <b>Zutaten</b> → <b>Einkaufswagen</b>-Symbol → als Text teilen, dann hier einfügen.</p><textarea id="r-text" placeholder="Eine Zutat pro Zeile, zum Beispiel:&#10;&#10;400 g Champignons&#10;1 Zwiebel&#10;2 EL Olivenöl">${r?esc(r.text):''}</textarea></div>
+  <div class="field"><span class="label" id="r-count">Vorschau</span><ul class="preview" id="r-preview" aria-labelledby="r-count"></ul></div>
   <div class="row-actions"><button type="button" class="btn" data-act="rd-save">${esc(saveLbl)}</button></div>`,'recipe');
   updatePreview();
   if(!r) setTimeout(()=>{ const t=$('#r-title'); if(t&&!t.value) t.focus(); },260);
@@ -847,8 +847,8 @@ function updatePreview(){
   if(meta.title&&!ti.value.trim()) ti.value=meta.title;
   if(!recipeDraft.servTouched&&meta.servings){ recipeDraft.servings=meta.servings; drawServ(); }
   const lines=parseLines(meta.title?meta.body:ta.value);
-  $('#r-count').textContent=lines.length? `We read ${lines.length} ingredient${lines.length!==1?'s':''}` : 'Preview';
-  $('#r-preview').innerHTML=lines.length? lines.map(l=>`<li><span class="p-amt">${l.qty!=null?esc(fmtAmt(l.qty,l.base)):'<span class="p-none">–</span>'}</span><span>${esc(l.name)}</span><span class="p-cat">${esc(CATNAME[autoCat(l.name,l.base)])}</span></li>`).join('') : `<li><span></span><span class="p-none">Paste ingredients above to see how they’re read.</span><span></span></li>`;
+  $('#r-count').textContent=lines.length? `${lines.length} Zutat${lines.length!==1?'en':''} erkannt` : 'Vorschau';
+  $('#r-preview').innerHTML=lines.length? lines.map(l=>`<li><span class="p-amt">${l.qty!=null?esc(fmtAmt(l.qty,l.base)):'<span class="p-none">–</span>'}</span><span>${esc(l.name)}</span><span class="p-cat">${esc(CATNAME[autoCat(l.name,l.base)])}</span></li>`).join('') : `<li><span></span><span class="p-none">Füge oben Zutaten ein, um zu sehen, wie sie erkannt werden.</span><span></span></li>`;
 }
 function prefillPack(p){
   const n=$(`#${p}-name`), ps=$(`#${p}-psize`), pb=$(`#${p}-pbase`);
@@ -865,12 +865,12 @@ function deleteRecipes(ids){ const set=new Set(ids); state.recipes=state.recipes
 function setTab(t){ if(t!=='recipes') recSel=null; tab=t; try{ history.replaceState(null,'','#'+t); }catch(e){} render(); window.scrollTo(0,0); }
 async function copyText(txt,okMsg){
   try{ await navigator.clipboard.writeText(txt); toast(okMsg); }
-  catch(e){ openSheet(`<h3>Copy this text</h3><p class="hint">Your browser blocked automatic copying. Select the text and copy it.</p><div class="field"><label for="copy-area" class="sr">Text to copy</label><textarea id="copy-area" readonly>${esc(txt)}</textarea></div>`); const a=$('#copy-area'); if(a){ a.focus(); a.select(); } }
+  catch(e){ openSheet(`<h3>Text kopieren</h3><p class="hint">Dein Browser hat das automatische Kopieren blockiert. Markiere den Text und kopiere ihn.</p><div class="field"><label for="copy-area" class="sr">Text zum Kopieren</label><textarea id="copy-area" readonly>${esc(txt)}</textarea></div>`); const a=$('#copy-area'); if(a){ a.focus(); a.select(); } }
 }
 function setSwap(key,name,x){
   const k=normKey(name); if(!k) return;
   state.swaps[key]={name:cap(name),key:k,x:x||1};
-  save(); render(); openItemSheet(k); toast(`${cap(name)} is on your list instead`);
+  save(); render(); openItemSheet(k); toast(`${cap(name)} steht jetzt auf der Liste`);
 }
 const ACT={
   close:()=>closeSheet(),
@@ -881,84 +881,84 @@ const ACT={
   setcat:b=>{ const k=b.dataset.key; state.overrides[k]=Object.assign({},state.overrides[k],{cat:b.dataset.cat}); save(); render(); openItemSheet(k); },
   unavail:b=>{ const k=b.dataset.key; if(state.unavail[k]) delete state.unavail[k]; else state.unavail[k]=true; save(); render(); closeSheet(); },
   'alt-use':b=>{ const a=findSubs(b.dataset.key)[+b.dataset.i]; if(a) setSwap(b.dataset.key,a.n,a.x); },
-  'alt-undo':b=>{ const it=buildList().find(i=>i.key===b.dataset.key); if(it) for(const f of it.from) delete state.swaps[f.key]; save(); render(); closeSheet(); toast('Back to the original ingredient'); },
+  'alt-undo':b=>{ const it=buildList().find(i=>i.key===b.dataset.key); if(it) for(const f of it.from) delete state.swaps[f.key]; save(); render(); closeSheet(); toast('Wieder die ursprüngliche Zutat'); },
   homesome:b=>{ const it=buildList().find(i=>i.key===b.dataset.key); homePrefill=it? plainName(it.name) : ''; closeSheet(); setTab('home'); setTimeout(()=>{ prefillPack('hs'); const a=$('#hs-amt'); if(a) a.focus(); },60); },
-  tohome:b=>{ const it=buildList().find(i=>i.key===b.dataset.key); const k=b.dataset.key.replace(/^dose:/,''); state.stock=state.stock.filter(s=>s.key!==k); state.stock.push(plentyStock(k,plainName(it?it.name:k))); delete state.need[b.dataset.key]; save(); render(); closeSheet(); toast('Saved under At home as “Plenty”'); },
+  tohome:b=>{ const it=buildList().find(i=>i.key===b.dataset.key); const k=b.dataset.key.replace(/^dose:/,''); state.stock=state.stock.filter(s=>s.key!==k); state.stock.push(plentyStock(k,plainName(it?it.name:k))); delete state.need[b.dataset.key]; save(); render(); closeSheet(); toast('Unter „Zu Hause“ als „Reichlich“ gespeichert'); },
   rmextra:b=>{ const it=buildList().find(i=>i.key===b.dataset.key); if(it) state.extras=state.extras.filter(e=>!it.extraIds.includes(e.id)); save(); render(); closeSheet(); },
-  newtrip:()=>askConfirm('Start a new trip?','All ticks are cleared. Your plan, recipes and stock stay.','Clear ticks',()=>{ state.checked={}; state.unavail={}; state.need={}; save(); render(); toast('Fresh list for your next trip'); }),
+  newtrip:()=>askConfirm('Neuen Einkauf starten?','Alle Häkchen werden entfernt. Plan, Rezepte und Vorrat bleiben.','Häkchen entfernen',()=>{ state.checked={}; state.unavail={}; state.need={}; save(); render(); toast('Frische Liste für den nächsten Einkauf'); }),
   copylist:()=>{
-    const items=buildList(); const out=['Shopping list'];
+    const items=buildList(); const out=['Einkaufsliste'];
     for(const c of DEFAULT_ORDER){ const g=items.filter(i=>i.cat===c&&!i.atHome&&!i.done); if(!g.length) continue; out.push('',CATNAME[c]); for(const i of g){ const a=amountText(i); out.push(`- ${i.name}${a?` (${a})`:''}`); } }
-    copyText(out.join('\n'),'List copied');
+    copyText(out.join('\n'),'Liste kopiert');
   },
   wake:async()=>{
     if(wake){ try{ await wake.release(); }catch(e){} wake=null; render(); return; }
-    try{ wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>{ wake=null; render(); }); toast('Screen stays on while the app is open'); }
-    catch(e){ toast('This browser didn’t allow keeping the screen on'); }
+    try{ wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>{ wake=null; render(); }); toast('Bildschirm bleibt an, solange die App offen ist'); }
+    catch(e){ toast('Dieser Browser erlaubt das leider nicht'); }
     render();
   },
   addmeal:b=>openMealSheet({day:b.dataset.day!=null?+b.dataset.day:null,recipeId:b.dataset.recipe}),
   'md-recipe':b=>{ mealDraft.recipeId=b.dataset.id; mealDraft.servings=recipe(b.dataset.id).servings; drawMealSheet(); },
   'md-day':b=>{ mealDraft.day=+b.dataset.day; drawMealSheet(); },
   'md-step':b=>{ mealDraft.servings=Math.min(99,Math.max(1,mealDraft.servings+(+b.dataset.d))); drawMealSheet(); },
-  'md-save':()=>{ const d=mealDraft; state.plan.push({id:uid(),recipeId:d.recipeId,day:d.day,servings:d.servings}); save(); closeSheet(); render(); toast(`Added to ${DAYS[d.day]}`); },
+  'md-save':()=>{ const d=mealDraft; state.plan.push({id:uid(),recipeId:d.recipeId,day:d.day,servings:d.servings}); save(); closeSheet(); render(); toast(`Hinzugefügt: ${DAYS[d.day]}`); },
   'md-newrecipe':()=>openRecipeSheet(null,{returnDay:mealDraft?mealDraft.day:7}),
   'meal-inc':b=>{ const p=state.plan.find(x=>x.id===b.dataset.id); if(p){ p.servings=Math.min(99,p.servings+1); save(); render(); } },
   'meal-dec':b=>{ const p=state.plan.find(x=>x.id===b.dataset.id); if(p){ p.servings=Math.max(1,p.servings-1); save(); render(); } },
   'meal-rm':b=>{ state.plan=state.plan.filter(x=>x.id!==b.dataset.id); save(); render(); },
-  clearweek:()=>askConfirm('Clear the whole week?','Removes all planned meals and swaps. Your recipes and stock stay.','Clear week',()=>{ state.plan=[]; state.checked={}; state.unavail={}; state.need={}; state.swaps={}; save(); render(); }),
+  clearweek:()=>askConfirm('Ganze Woche leeren?','Entfernt alle geplanten Gerichte und getauschten Zutaten. Rezepte und Vorrat bleiben.','Woche leeren',()=>{ state.plan=[]; state.checked={}; state.unavail={}; state.need={}; state.swaps={}; save(); render(); }),
   'recipe-new':()=>openRecipeSheet(null),
   'recipe-edit':b=>openRecipeSheet(b.dataset.id),
   'recipe-del':b=>{ const r=recipe(b.dataset.id); if(!r) return; const planned=state.plan.some(p=>p.recipeId===r.id);
-    askConfirm(`Delete “${r.title}”?`, planned?'It is also taken out of this week’s plan. This can’t be undone.':'This can’t be undone.','Delete recipe',()=>{ deleteRecipes([r.id]); toast('Recipe deleted'); }); },
+    askConfirm(`„${r.title}“ löschen?`, planned?'Es wird auch aus dem Wochenplan entfernt. Das lässt sich nicht rückgängig machen.':'Das lässt sich nicht rückgängig machen.','Rezept löschen',()=>{ deleteRecipes([r.id]); toast('Rezept gelöscht'); }); },
   'confirm-yes':()=>{ const f=pendingConfirm; pendingConfirm=null; closeSheet(); if(f) f(); },
   'sel-start':()=>{ recSel=new Set(); render(); },
   'sel-cancel':()=>{ recSel=null; render(); },
   'sel-toggle':b=>{ if(!recSel) return; const id=b.dataset.id; if(recSel.has(id)) recSel.delete(id); else recSel.add(id); render(); },
   'sel-all':()=>{ if(!recSel) return; if(recSel.size===state.recipes.length) recSel.clear(); else state.recipes.forEach(r=>recSel.add(r.id)); render(); },
   'sel-del':()=>{ if(!recSel||!recSel.size) return; const ids=[...recSel], k=ids.length, planned=state.plan.some(p=>recSel.has(p.recipeId));
-    askConfirm(`Delete ${k} recipe${k>1?'s':''}?`, (planned?'Planned meals using them are taken out of this week. ':'')+'This can’t be undone.', `Delete ${k}`, ()=>{ deleteRecipes(ids); recSel=null; render(); toast(`${k} recipe${k>1?'s':''} deleted`); }); },
-  'sel-week':()=>{ if(!recSel||!recSel.size) return; const k=recSel.size; for(const r of state.recipes) if(recSel.has(r.id)) state.plan.push({id:uid(),recipeId:r.id,day:7,servings:r.servings}); recSel=null; save(); render(); toast(`${k} added to the week under “Any day”`); },
-  'rm-examples':()=>{ const ids=new Set(state.recipes.filter(r=>r.example).map(r=>r.id)); state.recipes=state.recipes.filter(r=>!ids.has(r.id)); state.plan=state.plan.filter(p=>!ids.has(p.recipeId)); state.stock=state.stock.filter(s=>!s.example); state.checked={}; save(); render(); toast('Examples removed'); },
+    askConfirm(`${k} Rezept${k>1?'e':''} löschen?`, (planned?'Geplante Gerichte damit werden aus der Woche entfernt. ':'')+'Das lässt sich nicht rückgängig machen.', `${k} löschen`, ()=>{ deleteRecipes(ids); recSel=null; render(); toast(`${k} Rezept${k>1?'e':''} gelöscht`); }); },
+  'sel-week':()=>{ if(!recSel||!recSel.size) return; const k=recSel.size; for(const r of state.recipes) if(recSel.has(r.id)) state.plan.push({id:uid(),recipeId:r.id,day:7,servings:r.servings}); recSel=null; save(); render(); toast(`${k} zur Woche hinzugefügt (Irgendwann)`); },
+  'rm-examples':()=>{ const ids=new Set(state.recipes.filter(r=>r.example).map(r=>r.id)); state.recipes=state.recipes.filter(r=>!ids.has(r.id)); state.plan=state.plan.filter(p=>!ids.has(p.recipeId)); state.stock=state.stock.filter(s=>!s.example); state.checked={}; save(); render(); toast('Beispiele entfernt'); },
   'rd-save':()=>{
     const raw=$('#r-text').value, meta=detectMeta(raw);
     const text=(meta.title&&$('#r-title').value.trim()===meta.title)? meta.body : raw.trim();
     const title=$('#r-title').value.trim()||meta.title;
     const serv=recipeDraft.servings;
-    if(!title){ toast('Give the recipe a name'); $('#r-title').focus(); return; }
-    if(!parseLines(text).length){ toast('Paste at least one ingredient'); $('#r-text').focus(); return; }
+    if(!title){ toast('Gib dem Rezept einen Namen'); $('#r-title').focus(); return; }
+    if(!parseLines(text).length){ toast('Füge mindestens eine Zutat ein'); $('#r-text').focus(); return; }
     const isNew=!recipeDraft.id, rd=recipeDraft.returnDay;
     let id=recipeDraft.id;
     if(!isNew){ const r=recipe(id); Object.assign(r,{title,servings:serv,text}); delete r.example; }
     else { id=uid(); state.recipes.unshift({id,title,servings:serv,text}); }
     save(); render();
-    if(isNew&&rd!=null){ openMealSheet({day:rd,recipeId:id}); toast('Recipe saved'); return; }
-    closeSheet(); toast(isNew?'Recipe saved. Pick it any time under Week → + Add.':'Recipe updated');
+    if(isNew&&rd!=null){ openMealSheet({day:rd,recipeId:id}); toast('Rezept gespeichert'); return; }
+    closeSheet(); toast(isNew?'Rezept gespeichert. Du findest es unter Woche → + Hinzu.':'Rezept aktualisiert');
   },
   'rd-step':b=>{ recipeDraft.servings=Math.min(99,Math.max(1,recipeDraft.servings+(+b.dataset.d))); recipeDraft.servTouched=true; drawServ(); },
-  'stock-edit':b=>{ const s=state.stock.find(x=>x.id===b.dataset.id); if(s) openSheet(`<h3>${esc(s.name)}</h3>`+stockForm('es',s,'Save'),'stock'); },
-  'stock-rm':b=>askConfirm('Remove '+((state.stock.find(x=>x.id===b.dataset.id)||{}).name||'this')+' from stock?','','Remove',()=>{ state.stock=state.stock.filter(s=>s.id!==b.dataset.id); save(); closeSheet(); render(); }),
-  'backup-copy':()=>copyText(JSON.stringify(state),'Backup copied. Paste it somewhere safe.'),
-  'backup-restore':()=>openSheet(`<h3>Restore from backup</h3><p class="hint">Paste a backup you copied earlier. This replaces your current recipes, plan, stock and list.</p><form class="field" data-form="restore"><label for="restore-area" class="sr">Backup text</label><textarea id="restore-area" name="b" placeholder="Paste backup here"></textarea><div><button class="btn" type="submit">Restore</button></div></form>`)
+  'stock-edit':b=>{ const s=state.stock.find(x=>x.id===b.dataset.id); if(s) openSheet(`<h3>${esc(s.name)}</h3>`+stockForm('es',s,'Speichern'),'stock'); },
+  'stock-rm':b=>askConfirm(((state.stock.find(x=>x.id===b.dataset.id)||{}).name||'Diese Zutat')+' aus dem Vorrat entfernen?','','Entfernen',()=>{ state.stock=state.stock.filter(s=>s.id!==b.dataset.id); save(); closeSheet(); render(); }),
+  'backup-copy':()=>copyText(JSON.stringify(state),'Backup kopiert. Füge es an einem sicheren Ort ein.'),
+  'backup-restore':()=>openSheet(`<h3>Backup wiederherstellen</h3><p class="hint">Füge ein zuvor kopiertes Backup ein. Es ersetzt deine aktuellen Rezepte, den Plan, den Vorrat und die Liste.</p><form class="field" data-form="restore"><label for="restore-area" class="sr">Backup-Text</label><textarea id="restore-area" name="b" placeholder="Backup hier einfügen"></textarea><div><button class="btn" type="submit">Wiederherstellen</button></div></form>`)
 };
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b||b.disabled) return; const f=ACT[b.dataset.act]; if(f){ e.preventDefault(); f(b,e); } });
 const FORM={
-  extra:f=>{ const v=f.elements.t.value.trim(); if(!v) return; if(!parseIngredient(v).length){ toast('Type an item name'); return; } state.extras.push({id:uid(),text:v}); save(); render(); const i=$('#extra-input'); if(i) i.focus(); },
-  pack:f=>{ const k=f.dataset.key, size=num(f.elements.psize.value); const o=Object.assign({},state.overrides[k]); if(size>0) o.pack={size,base:f.dataset.base}; else delete o.pack; state.overrides[k]=o; save(); render(); openItemSheet(k); toast(size>0?'Pack size saved':'Pack size cleared'); },
+  extra:f=>{ const v=f.elements.t.value.trim(); if(!v) return; if(!parseIngredient(v).length){ toast('Gib einen Artikel ein'); return; } state.extras.push({id:uid(),text:v}); save(); render(); const i=$('#extra-input'); if(i) i.focus(); },
+  pack:f=>{ const k=f.dataset.key, size=num(f.elements.psize.value); const o=Object.assign({},state.overrides[k]); if(size>0) o.pack={size,base:f.dataset.base}; else delete o.pack; state.overrides[k]=o; save(); render(); openItemSheet(k); toast(size>0?'Packungsgröße gespeichert':'Packungsgröße entfernt'); },
   'alt-custom':f=>{ const v=f.elements.n.value.trim(); if(!v){ f.elements.n.focus(); return; } setSwap(f.dataset.key,v,1); },
   stock:f=>{
     const el=f.elements, name=el.ing.value.trim(), unit=el.unit.value, amount=num(el.amount.value);
-    if(!name){ toast('Type an ingredient'); el.ing.focus(); return; }
-    if(unit!=='plenty'&&!(amount>0)){ toast('Enter an amount, or choose “Plenty”'); el.amount.focus(); return; }
+    if(!name){ toast('Gib eine Zutat ein'); el.ing.focus(); return; }
+    if(unit!=='plenty'&&!(amount>0)){ toast('Gib eine Menge ein oder wähle „Reichlich“'); el.amount.focus(); return; }
     const s=makeStock(name,amount,unit,num(el.psize&&el.psize.value),el.pbase.value);
     const id=f.dataset.id;
-    if(id){ const i=state.stock.findIndex(x=>x.id===id); if(i>=0){ s.id=id; state.stock[i]=s; } toast(`${s.name} saved`); }
-    else{ const i=state.stock.findIndex(x=>x.key===s.key); if(i>=0){ s.id=state.stock[i].id; state.stock[i]=s; toast(`${s.name} updated`); } else { state.stock.push(s); toast(`${s.name} added to stock`); } }
+    if(id){ const i=state.stock.findIndex(x=>x.id===id); if(i>=0){ s.id=id; state.stock[i]=s; } toast(`${s.name} gespeichert`); }
+    else{ const i=state.stock.findIndex(x=>x.key===s.key); if(i>=0){ s.id=state.stock[i].id; state.stock[i]=s; toast(`${s.name} aktualisiert`); } else { state.stock.push(s); toast(`${s.name} zum Vorrat hinzugefügt`); } }
     homePrefill=''; save(); if(id) closeSheet(); render();
     if(!id){ const n=$('#hs-name'); if(n) n.focus(); }
   },
-  pw:f=>{ const k=f.dataset.key, w=num(f.elements.pw.value); const o=Object.assign({},state.overrides[k]); if(w>0) o.pw=w; else delete o.pw; state.overrides[k]=o; save(); render(); openItemSheet(k); toast(w>0?'Weight per piece saved':'Back to the typical weight'); },
-  restore:f=>{ try{ const s=JSON.parse(f.elements.b.value); if(!s||!Array.isArray(s.recipes)) throw 0; state=migrate(s); save(); closeSheet(); render(); toast('Backup restored'); }catch(e){ toast('That text isn’t a Wochenkorb backup'); } }
+  pw:f=>{ const k=f.dataset.key, w=num(f.elements.pw.value); const o=Object.assign({},state.overrides[k]); if(w>0) o.pw=w; else delete o.pw; state.overrides[k]=o; save(); render(); openItemSheet(k); toast(w>0?'Gewicht pro Stück gespeichert':'Wieder das übliche Gewicht'); },
+  restore:f=>{ try{ const s=JSON.parse(f.elements.b.value); if(!s||!Array.isArray(s.recipes)) throw 0; state=migrate(s); save(); closeSheet(); render(); toast('Backup wiederhergestellt'); }catch(e){ toast('Dieser Text ist kein Wochenkorb-Backup'); } }
 };
 document.addEventListener('submit',e=>{ const f=e.target.closest('form[data-form]'); if(!f) return; e.preventDefault(); FORM[f.dataset.form]&&FORM[f.dataset.form](f); });
 document.addEventListener('change',e=>{
