@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wochenkorb</title>
 <meta name="description" content="Plan the week's meals and get one shopping list sorted by aisle.">
-<meta name="theme-color" content="#F3EDE0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1A1C15" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F1EADB">
+<meta name="color-scheme" content="light only">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -16,37 +16,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: one phone-width column on light kraft paper. Handwriting only for headings, doodles only where there is free space (header, aisle labels, empty states, end of list). */
 :root{
-  --paper:#F3EDE0; --surface:#FBF8F1; --sunk:#E9E1CF; --ink:#262B1C; --muted:#5C5F48; --line:#D8CDB4;
-  --basil:#4F6A2C; --on-basil:#FBF8F1; --basil-soft:#E2E5C9;
-  --saffron:#94531F; --saffron-soft:#F1DFC4;
-  --tomato:#A3402A; --tomato-soft:#F2DCD1;
-  --scrim:rgba(38,43,28,.45); --shadow:0 -12px 40px rgba(38,43,28,.2);
+  --paper:#F1EADB; --surface:#F8F3E8; --sunk:#E6DCC6; --ink:#2F3424; --muted:#6A634F; --line:#CFC2A4;
+  --basil:#4E5B33; --on-basil:#F8F3E8; --basil-soft:#E1E3C8;
+  --saffron:#9A5B24; --saffron-soft:#EEDCC0;
+  --tomato:#A3402A; --tomato-soft:#F0D9CD;
+  --scrim:rgba(47,52,36,.45); --shadow:0 -12px 40px rgba(47,52,36,.2);
   --f-display:"Caveat","Bradley Hand","Segoe Print",cursive;
-  --f-body:"Atkinson Hyperlegible",-apple-system,"Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
   --f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
   --nav-h:62px; --r:12px;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --paper:#1A1C15; --surface:#22251C; --sunk:#2B2F23; --ink:#ECE6D6; --muted:#ABA88F; --line:#3A3D2E;
-    --basil:#AFC47E; --on-basil:#1A1C15; --basil-soft:#2E3524;
-    --saffron:#E3AA6A; --saffron-soft:#3A2E1F;
-    --tomato:#EB8C70; --tomato-soft:#3D2720;
-    --scrim:rgba(0,0,0,.6); --shadow:0 -12px 40px rgba(0,0,0,.55);
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --paper:#1A1C15; --surface:#22251C; --sunk:#2B2F23; --ink:#ECE6D6; --muted:#ABA88F; --line:#3A3D2E;
-    --basil:#AFC47E; --on-basil:#1A1C15; --basil-soft:#2E3524;
-    --saffron:#E3AA6A; --saffron-soft:#3A2E1F;
-    --tomato:#EB8C70; --tomato-soft:#3D2720;
-    --scrim:rgba(0,0,0,.6); --shadow:0 -12px 40px rgba(0,0,0,.55);
-  color-scheme:dark;
 }
 *{box-sizing:border-box}
 :root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -55,7 +37,7 @@ img{max-width:100%}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 button,a,input,select,textarea{touch-action:manipulation}
-body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -81,7 +63,7 @@ h1{font-family:var(--f-display);font-weight:700;font-size:40px;line-height:.95;c
 .bar span{display:block;height:100%;background:var(--basil);border-radius:3px;transition:width .3s ease}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--basil);background:var(--basil);color:var(--on-basil);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.btn{font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--basil);background:var(--basil);color:var(--on-basil);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
 .btn.small{min-height:36px;padding:0 14px;font-size:14px}
 .btn.ghost{background:transparent;color:var(--basil)}
 .btn.quiet{background:transparent;border-color:var(--line);color:var(--ink);font-weight:400}
@@ -108,15 +90,15 @@ main{display:grid;gap:22px;padding-top:16px}
 .item{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
 .item:last-child{border-bottom:0}
 .tick{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:12px 4px;border:0;background:transparent;text-align:left}
-.box{flex:none;width:28px;height:28px;border-radius:7px;border:2px solid var(--muted);background:var(--surface);display:grid;place-items:center;transition:background .15s,border-color .15s}
+.box{flex:none;width:26px;height:26px;border-radius:3px;border:1.5px solid var(--basil);background:var(--surface);display:grid;place-items:center;transition:background .15s,border-color .15s}
 .is-done .box{background:var(--basil);border-color:var(--basil)}
 .is-done .box::after{content:"";width:12px;height:7px;border-left:2.5px solid var(--on-basil);border-bottom:2.5px solid var(--on-basil);transform:translateY(-2px) rotate(-45deg)}
 .main{flex:1;min-width:0;display:grid;gap:2px}
-.nm{font-size:17px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.nm{font-size:15.5px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
 .sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--muted)}
 .src{overflow-wrap:anywhere}
 .pack{font-family:var(--f-mono);font-size:12px;font-weight:600;color:var(--saffron);background:var(--saffron-soft);padding:1px 7px;border-radius:4px;white-space:nowrap}
-.amt{flex:none;font-family:var(--f-mono);font-weight:600;font-size:15px;text-align:right;font-variant-numeric:tabular-nums;max-width:40%;overflow-wrap:anywhere}
+.amt{flex:none;font-family:var(--f-mono);font-weight:500;font-size:15px;text-align:right;font-variant-numeric:tabular-nums;max-width:40%;overflow-wrap:anywhere}
 .is-done .nm,.is-done .amt{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
 .is-done .pack{opacity:.6}
 .more{flex:none;width:44px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center}
@@ -154,7 +136,7 @@ details.home .item .nm{font-weight:400}
 .steps b{color:var(--ink)}
 .recipes{list-style:none;margin:0;padding:0;display:grid}
 .recipe{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
-.recipe-title{display:block;font-family:var(--f-body);font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.recipe-title{display:block;font-family:var(--f-body);font-weight:500;font-size:16px;overflow-wrap:anywhere}
 .recipe .main{display:grid;gap:2px;min-width:0}
 .recipe-meta{display:block;font-size:14px;color:var(--muted)}
 .recipe .row-actions{gap:8px}
@@ -241,7 +223,7 @@ input:disabled{opacity:.45}
 .selrow{width:100%;display:flex;align-items:center;gap:14px;border:0;background:transparent;text-align:left;padding:2px 0}
 .selrow .main{display:grid;gap:2px}
 .selrow .recipe-title,.selrow .recipe-meta{display:block}
-.box.sq{border-radius:7px}
+.box.sq{border-radius:3px}
 .selrow[aria-pressed="true"] .box{background:var(--basil);border-color:var(--basil)}
 .selrow[aria-pressed="true"] .box::after{content:"";width:12px;height:7px;border-left:2.5px solid var(--on-basil);border-bottom:2.5px solid var(--on-basil);transform:translateY(-2px) rotate(-45deg)}
 .selactions{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:24;background:var(--surface);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
