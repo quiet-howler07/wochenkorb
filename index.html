@@ -475,6 +475,20 @@ function findSubs(key){
   for(const t in SUBS){ if(t.length>=4&&!t.includes(' ')&&last.endsWith(t)&&(!best||t.length>best.length)) best=t; }
   return best? SUBS[best] : [];
 }
+// Typical weight of one piece in grams, used when stock and recipe use different units.
+const PIECE_G={zwiebel:100,'rote zwiebel':100,gemüsezwiebel:250,schalotte:30,knoblauch:50,frühlingszwiebel:20,lauchzwiebel:20,
+  tomate:100,kirschtomate:15,cherrytomate:15,rispentomate:100,kartoffel:150,süßkartoffel:300,karotte:80,möhre:80,
+  paprika:150,spitzpaprika:120,zucchini:250,aubergine:300,gurke:400,salatgurke:400,lauch:250,porree:250,kohlrabi:300,fenchel:250,
+  brokkoli:400,blumenkohl:800,champignon:20,chili:10,peperoni:10,ingwer:30,avocado:200,
+  zitrone:100,limette:60,orange:200,apfel:150,birne:170,banane:120,mango:300,pfirsich:150,nektarine:150,
+  ei:60,mozzarella:125,brötchen:60,kürbis:1000,hokkaido:1000};
+const CLOVE_G={knoblauch:5};
+function lookupKey(tbl,key){
+  const k=String(key).replace(/^dose:/,''); if(tbl[k]!=null) return tbl[k];
+  const last=k.split(' ').pop(); if(tbl[last]!=null) return tbl[last];
+  let best=null; for(const t in tbl){ if(t.length>=4&&!t.includes(' ')&&last.endsWith(t)&&(!best||t.length>best.length)) best=t; }
+  return best? tbl[best] : null;
+}
 /*LOGIC-END*/
 
 /* ---------- state ---------- */
@@ -562,6 +576,11 @@ function packHint(it){
   return p.base==='Stück'? `${n} × pack of ${p.size}` : `${n} × ${fmtAmt(p.size,p.base)}`;
 }
 
+function pieceWeight(key){ const o=state.overrides[key]||state.overrides[String(key).replace(/^dose:/,'')]; if(o&&o.pw>0) return o.pw; return lookupKey(PIECE_G,key); }
+function toGrams(q,base,key){ if(base==='g') return q; if(base==='Stück'){ const w=pieceWeight(key); return w? q*w : null; } if(base==='Zehe'){ const w=lookupKey(CLOVE_G,key); return w? q*w : null; } return null; }
+function fromGrams(g,base,key){ if(base==='g') return g; if(base==='Stück'){ const w=pieceWeight(key); return w? g/w : null; } if(base==='Zehe'){ const w=lookupKey(CLOVE_G,key); return w? g/w : null; } return null; }
+function convertUnit(q,from,to,key){ if(from===to) return q; const g=toGrams(q,from,key); return g==null? null : fromGrams(g,to,key); }
+
 /* ---------- home stock ---------- */
 const STOCK_UNITS=[['g','g'],['kg','kg'],['ml','ml'],['l','l'],['Stück','Stück'],['Packung','Packung'],['Dose','Dose'],['Bund','Bund'],['EL','EL'],['TL','TL'],['plenty','Plenty, always have it']];
 function stockFor(key){ const k=String(key).replace(/^dose:/,''); return state.stock.filter(s=>s.key===k); }
@@ -604,24 +623,23 @@ function buildList(){
     it.full=Object.assign({},it.amounts);
     const st=stockFor(it.key);
     it.haveText=st.length? st.map(stockAmt).join(' + ')+' at home' : '';
-    it.covered=false; it.partial=false; it.unmatched=false;
+    it.covered=false; it.partial=false; it.unmatched=false; it.approx=false;
     if(st.some(s=>s.base==='plenty')) it.covered=true;
     else if(st.length){
       const bases=Object.keys(it.amounts);
       if(!bases.length){ it.covered=true; }
       else{
-        let any=false; const rest={};
-        for(const b of bases){
-          const have=st.filter(s=>s.base===b).reduce((a,s)=>a+(s.qty||0),0);
-          if(have>0) any=true;
-          const r=it.amounts[b]-have;
-          if(r>1e-9) rest[b]=r;
-        }
+        const pool=st.map(x=>({base:x.base,qty:x.qty||0}));
+        const rest={}; let any=false;
+        for(const b of bases){ let need=it.amounts[b]; for(const q of pool){ if(q.base===b&&q.qty>0&&need>1e-9){ const u=Math.min(q.qty,need); q.qty-=u; need-=u; any=true; } } rest[b]=need; }
+        for(const b of bases){ let need=rest[b]; for(const q of pool){ if(need<=1e-9) break; if(q.qty<=0||q.base===b) continue; const c=convertUnit(q.qty,q.base,b,it.key); if(!(c>0)) continue; const u=Math.min(c,need); q.qty-=q.qty*(u/c); need-=u; any=true; it.approx=true; } rest[b]=need; }
+        for(const b of bases) if(rest[b]<=1e-9) delete rest[b];
         if(!any) it.unmatched=true;
         else if(!Object.keys(rest).length) it.covered=true;
         else { it.partial=true; it.amounts=rest; }
       }
     }
+    if(it.approx){ const w=pieceWeight(it.key), cw=lookupKey(CLOVE_G,it.key); it.estText= (cw&&w&&(it.full.Zehe!=null||st.some(x=>x.base==='Zehe')))? `estimated: 1 Knolle ≈ ${Math.round(w/cw)} Zehen` : w? `estimated: 1 Stück ≈ ${w} g` : 'estimated'; it.haveText+=' · estimate'; }
     if(state.need[it.key]){ it.amounts=Object.assign({},it.full); it.covered=false; it.partial=false; }
     it.atHome=it.covered;
     it.unavail=!!state.unavail[it.key];
@@ -725,7 +743,7 @@ function viewHome(){
     g.sort((a,b)=>a.s.name.localeCompare(b.s.name,'de'));
     h+=`<section class="aisle"><h2 class="tag">${aisleIcon(cid)}<span>${esc(CATNAME[cid])}</span><span class="rule"></span><span class="tag-count">${g.length}</span></h2><ul class="items">${g.map(({s})=>{
       const it=byKey.get(s.key); let note='';
-      if(it){ const full=amountText({amounts:it.full}); note= it.covered? `This week needs ${full||'some'} · covered` : it.unmatched? `This week needs ${full} · different unit, check yourself` : it.partial? `This week needs ${full} · buy ${amountText(it)} more` : ''; }
+      if(it){ const full=amountText({amounts:it.full}); note= it.covered? `This week needs ${full||'some'} · covered${it.approx?` (${it.estText})`:''}` : it.unmatched? `This week needs ${full} · different unit, check yourself` : it.partial? `This week needs ${full} · buy ${amountText(it)} more${it.approx?` (${it.estText})`:''}` : ''; }
       return `<li class="item"><div class="tick"><span class="main"><span class="nm">${esc(s.name)}${s.example?'<span class="badge">Example</span>':''}</span>${note?`<span class="sub"><span class="src">${esc(note)}</span></span>`:''}</span><span class="amt">${esc(stockAmt(s))}</span></div><button type="button" class="more" data-act="stock-edit" data-id="${s.id}" aria-label="Edit ${esc(s.name)}">${ICON.dots}</button></li>`;
     }).join('')}</ul></section>`;
   }
@@ -778,6 +796,7 @@ function openItemSheet(key){
   ${altHTML}
   <div class="row-actions"><button type="button" class="btn quiet" data-act="homesome" data-key="${esc(key)}">I have some at home</button><button type="button" class="btn quiet" data-act="tohome" data-key="${esc(key)}">Always have plenty</button><button type="button" class="btn quiet" data-act="unavail" data-key="${esc(key)}">${it.unavail?'Got it after all':'Couldn’t get it'}</button>${it.extraIds.length?`<button type="button" class="btn danger" data-act="rmextra" data-key="${esc(key)}">Remove from list</button>`:''}</div>
   <div class="field"><span class="label">Aisle</span><div class="chips">${CATS.map(c=>`<button type="button" class="chip" data-act="setcat" data-key="${esc(key)}" data-cat="${c.id}" aria-pressed="${it.cat===c.id}">${esc(c.name)}</button>`).join('')}</div></div>
+  ${(it.full['Stück']!=null||it.full.g!=null||it.full.Zehe!=null)?`<form class="field" data-form="pw" data-key="${esc(key)}"><label for="pw-size">One piece weighs about</label><div class="inline"><input id="pw-size" name="pw" type="text" inputmode="decimal" autocomplete="off" value="${pieceWeight(key)||''}" placeholder="e.g. 100" style="max-width:120px"><span class="unit">g</span><button class="btn small" type="submit">Save</button></div><p class="hint">Used when your stock is in pieces and the recipe in grams, or the other way round.${it.approx?` Right now: ${esc(it.estText)}.`:''}</p></form>`:''}
   ${unitLbl?`<form class="field" data-form="pack" data-key="${esc(key)}" data-base="${packBase}"><label for="pack-size">Pack size in the shop</label><div class="inline"><input id="pack-size" name="psize" type="text" inputmode="decimal" autocomplete="off" value="${p?esc(String(p.size)):''}" placeholder="e.g. 250" style="max-width:120px"><span class="unit">${unitLbl}</span><button class="btn small" type="submit">Save</button></div><p class="hint">Shows how many packs to grab, like “2 × 200 ml”.</p></form>`:''}`);
 }
 
@@ -938,6 +957,7 @@ const FORM={
     homePrefill=''; save(); if(id) closeSheet(); render();
     if(!id){ const n=$('#hs-name'); if(n) n.focus(); }
   },
+  pw:f=>{ const k=f.dataset.key, w=num(f.elements.pw.value); const o=Object.assign({},state.overrides[k]); if(w>0) o.pw=w; else delete o.pw; state.overrides[k]=o; save(); render(); openItemSheet(k); toast(w>0?'Weight per piece saved':'Back to the typical weight'); },
   restore:f=>{ try{ const s=JSON.parse(f.elements.b.value); if(!s||!Array.isArray(s.recipes)) throw 0; state=migrate(s); save(); closeSheet(); render(); toast('Backup restored'); }catch(e){ toast('That text isn’t a Wochenkorb backup'); } }
 };
 document.addEventListener('submit',e=>{ const f=e.target.closest('form[data-form]'); if(!f) return; e.preventDefault(); FORM[f.dataset.form]&&FORM[f.dataset.form](f); });
