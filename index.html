@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wochenkorb</title>
 <meta name="description" content="Plane die Gerichte der Woche und bekomme eine Einkaufsliste, sortiert nach Gang.">
 <meta name="theme-color" content="#F1EADB">
@@ -28,7 +28,7 @@
   --f-display:"Caveat","Bradley Hand","Segoe Print",cursive;
   --f-body:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
   --f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
-  --nav-h:62px; --r:12px;
+  --nav-h:68px; --r:12px;
 }
 *{box-sizing:border-box}
 :root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -38,6 +38,8 @@ img{max-width:100%}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 button,a,input,select,textarea{touch-action:manipulation}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior-y:none}
+button,.tabs,.tag,.eyebrow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -45,7 +47,7 @@ button{cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-.app{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(var(--nav-h) + 40px + env(safe-area-inset-bottom,0px))}
+.app{max-width:560px;margin:0 auto;padding-left:16px;padding-right:16px;padding-block:0 calc(var(--nav-h) + 40px + env(safe-area-inset-bottom,0px))}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);padding-block:14px 12px;border-bottom:1px solid var(--line);display:grid;gap:10px}
 .eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 h1{font-family:var(--f-display);font-weight:700;font-size:40px;line-height:.95;color:var(--basil);margin:0;text-wrap:balance}
@@ -185,17 +187,18 @@ details.home .item .nm{font-weight:400}
 .preview .p-none{color:var(--muted)}
 
 /* Tab bar */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
-.tabs-inner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav-h)}
-.tabs button{border:0;background:transparent;display:grid;justify-items:center;align-content:center;gap:3px;color:var(--muted);font-size:11.5px;white-space:nowrap;font-weight:700;position:relative}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);padding:0 8px env(safe-area-inset-bottom,0px)}
+.tabs-inner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:68px}
+.tabs button{border:0;background:transparent;display:grid;justify-items:center;align-content:center;gap:4px;color:var(--muted);font-size:11px;white-space:nowrap;font-weight:600;position:relative;min-width:0}
+.tabs .pill{display:grid;place-items:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
+.tabs button[aria-current="page"] .pill{background:var(--basil-soft)}
 .tabs button[aria-current="page"]{color:var(--basil)}
-.tabs button[aria-current="page"]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--basil)}
-.count{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--basil);color:var(--on-basil);font-family:var(--f-mono);font-size:11px;line-height:18px;text-align:center}
+.count{position:absolute;top:4px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--basil);color:var(--on-basil);font-family:var(--f-mono);font-size:11px;line-height:18px;text-align:center}
 
 /* Sheet */
 .scrim{position:fixed;inset:0;background:var(--scrim);z-index:40;opacity:0;transition:opacity .2s}
 .scrim.open{opacity:1}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto;max-height:90%;overflow:auto;overscroll-behavior:contain;background:var(--paper);border-radius:20px 20px 0 0;box-shadow:var(--shadow);padding:10px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));transform:translateY(100%);transition:transform .22s ease;display:grid;gap:16px;align-content:start}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto;max-height:90%;overflow:auto;overscroll-behavior:contain;background:var(--paper);border-radius:20px 20px 0 0;box-shadow:var(--shadow);padding:10px 18px calc(24px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .22s ease;display:grid;gap:16px;align-content:start}
 .sheet.open{transform:none}
 .sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);justify-self:center}
 .sheet .close{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right,0px))}
@@ -233,6 +236,20 @@ input:disabled{opacity:.45}
 .endmark{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-family:var(--f-display);font-size:22px;padding:8px 0 4px}
 .endmark svg{width:26px;height:26px;color:var(--basil)}
 .item{border-bottom-style:dashed}
+.pack,.have{white-space:normal}
+.main,.sub{min-width:0}
+.appbar{display:flex;align-items:center;gap:2px;flex:none}
+.appbar .doodle{width:58px;height:42px}
+.appbar .icon-btn{width:44px;height:44px;color:var(--ink)}
+.menu{list-style:none;margin:0;padding:0;display:grid}
+.menu button{width:100%;display:flex;align-items:center;gap:14px;min-height:56px;padding:0 6px;border:0;border-bottom:1px dashed var(--line);background:transparent;text-align:left;font-size:16px}
+.menu li:last-child button{border-bottom:0}
+.menu small{display:block;color:var(--muted);font-size:13px}
+.shared{display:inline-flex;align-items:center;gap:5px;margin-left:8px;color:var(--basil)}
+.shared::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.shared.off{color:var(--saffron)}
+.code{font-family:var(--f-mono);font-size:26px;font-weight:600;letter-spacing:.08em;color:var(--basil);padding:14px 16px;border:1.5px dashed var(--basil);border-radius:var(--r);text-align:center;background:var(--surface);-webkit-user-select:all;user-select:all}
+.steps-num{margin:0;padding-left:20px;display:grid;gap:4px;color:var(--muted);font-size:14px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -246,6 +263,7 @@ input:disabled{opacity:.45}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
+<script src="config.js"></script>
 <script>
 /*LOGIC-START*/
 const CATS=[
@@ -525,7 +543,79 @@ function migrate(s){
 function loadLocal(){ try{ const raw=localStorage.getItem(LS_KEY); if(raw) return migrate(JSON.parse(raw)); }catch(e){} return defaults(); }
 function saveLocal(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){} }
 let state=loadLocal();
-function save(){ state.updated=Date.now(); saveLocal(); }
+function save(){ state.updated=Date.now(); saveLocal(); pushShared(); }
+
+/* ---------- shared household (Firebase Firestore, optional) ---------- */
+const FB_VER='10.12.2';
+const SHARED=['recipes','plan','extras','stock','checked','unavail','need','overrides','swaps'];
+const MAPS=new Set(['checked','unavail','need','overrides','swaps']);
+const HH_KEY='wochenkorb.household';
+const hh={code:null,status:'off',F:null,ref:null,unsub:null,last:{}};
+function hasConfig(){ const c=window.WOCHENKORB_FIREBASE; return !!(c&&c.apiKey&&c.projectId&&!/^PASTE/.test(c.apiKey)); }
+function clean(v){ return v===undefined? null : JSON.parse(JSON.stringify(v)); }
+function setHH(st){ if(hh.status===st) return; hh.status=st; if(typeof renderTop==='function'){ renderTop(tab==='list'?buildList():[]); if(tab==='setup') renderMain(); } }
+function sharedBadge(){ if(!hh.code) return ''; const live=hh.status==='live'; return `<span class="shared${live?'':' off'}">${live?'geteilt':'geteilt · offline'}</span>`; }
+function newCode(){ const A='23456789ABCDEFGHJKMNPQRSTUVWXYZ'; const r=()=>Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join(''); return `KORB-${r()}-${r()}`; }
+function normCode(v){ const t=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''); const m=t.replace(/^KORB/,''); return m.length===8? `KORB-${m.slice(0,4)}-${m.slice(4)}` : null; }
+async function fb(){
+  if(hh.F) return hh.F;
+  const [A,FS]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-firestore.js`)]);
+  const app=A.initializeApp(window.WOCHENKORB_FIREBASE);
+  let db; try{ db=FS.initializeFirestore(app,{localCache:FS.persistentLocalCache({tabManager:FS.persistentMultipleTabManager()})}); }catch(e){ db=FS.getFirestore(app); }
+  hh.F=Object.assign({},FS,{db}); return hh.F;
+}
+async function connectHH(code,mode){
+  setHH('connecting');
+  const F=await fb(); const ref=F.doc(F.db,'households',code);
+  if(mode==='create'){ const data={}; for(const k of SHARED) data[k]=clean(state[k]); data.created=F.serverTimestamp(); await F.setDoc(ref,data); for(const k of SHARED) hh.last[k]=JSON.stringify(data[k]); }
+  if(mode==='join'){ const snap=await F.getDoc(ref); if(!snap.exists()) throw {code:'notfound'}; hh.last={}; }
+  if(hh.unsub) hh.unsub();
+  hh.code=code; hh.ref=ref; try{ localStorage.setItem(HH_KEY,code); }catch(e){}
+  hh.unsub=F.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+    if(!snap.exists()){ setHH('error'); return; }
+    setHH(snap.metadata.fromCache?'offline':'live');
+    if(snap.metadata.hasPendingWrites) return;
+    applyRemote(snap.data());
+  },()=>setHH('error'));
+}
+function applyRemote(d){
+  let changed=false;
+  for(const k of SHARED){
+    if(d[k]===undefined) continue;
+    const j=JSON.stringify(d[k]); hh.last[k]=j;
+    if(JSON.stringify(state[k])!==j){ state[k]=JSON.parse(j); changed=true; }
+  }
+  if(changed){ state=migrate(state); saveLocal(); render(); }
+}
+function pushShared(){
+  if(!hh.ref||!hh.F) return;
+  const F=hh.F, args=[];
+  for(const k of SHARED){
+    const cur=clean(state[k]), j=JSON.stringify(cur);
+    if(j===hh.last[k]) continue;
+    if(MAPS.has(k)&&hh.last[k]){
+      const prev=JSON.parse(hh.last[k])||{}, keys=new Set([...Object.keys(prev),...Object.keys(cur||{})]);
+      for(const key of keys){ if(JSON.stringify(prev[key])===JSON.stringify((cur||{})[key])) continue; args.push(new F.FieldPath(k,key), (cur||{})[key]===undefined? F.deleteField() : cur[key]); }
+    } else args.push(new F.FieldPath(k), cur);
+    hh.last[k]=j;
+  }
+  if(args.length) F.updateDoc(hh.ref,...args).catch(()=>setHH('error'));
+}
+function leaveHH(){ if(hh.unsub) hh.unsub(); hh.unsub=null; hh.ref=null; hh.code=null; hh.last={}; try{ localStorage.removeItem(HH_KEY); }catch(e){} hh.status='off'; render(); }
+function initHH(){
+  let code=null; try{ code=localStorage.getItem(HH_KEY); }catch(e){}
+  const invite=normCode(new URLSearchParams(location.search).get('haus'));
+  if(invite){ try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){} }
+  if(!hasConfig()){ hh.status='noconfig'; return; }
+  if(code) connectHH(code,'resume').catch(()=>setHH('error'));
+  if(invite&&invite!==code) setTimeout(()=>askJoin(invite),300);
+}
+function askJoin(code){
+  askConfirm(`Haushalt ${code} beitreten?`,'Rezepte, Woche, Vorrat und Liste auf diesem Handy werden durch die gemeinsamen Daten ersetzt. Kopiere vorher ein Backup, wenn du etwas behalten willst.','Beitreten',async()=>{
+    try{ await connectHH(code,'join'); setTab('list'); toast('Du bist jetzt im Haushalt'); }
+    catch(e){ hh.status='off'; render(); toast(e&&e.code==='notfound'?'Diesen Code gibt es nicht. Prüfe die Schreibweise.':'Keine Verbindung. Versuche es mit Internet noch einmal.'); }
+  });
+}
 function initStorage(){ try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){} }
 
 /* ---------- helpers ---------- */
@@ -540,7 +630,12 @@ const ICON={
   home:'<svg class="i" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/></svg>',
   setup:'<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1"/><path d="M5 9v10.5h14V9M10 13h4"/></svg>',
   dots:'<svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg>',
-  x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  more:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></svg>',
+  copy:'<svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+  sun:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  cart:'<svg class="i" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>',
+  people:'<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.1 5 2.3 5 5.8"/></svg>'
 };
 const AISLE_ICONS={
   produce:'<path d="M6 19l9-9a3 3 0 0 0-4.2-4.2L4.5 15z"/><path d="M14 6c0-1.8.8-3 2.6-3.8M15.6 8.4c1.8 0 3-.8 3.8-2.6M14.8 7.2L18.6 3.4"/><path d="M8 13l1.5 1.5M10.5 10.5L12 12"/>',
@@ -655,7 +750,7 @@ let wake=null, homePrefill='';
 function rowHTML(it,mode){
   const pack=packHint(it), amt=amountText(it);
   const swap=it.from.length? `<span class="swap">statt ${esc(it.from.map(f=>f.name).join(', '))}</span>` : '';
-  if(mode==='home') return `<li class="item"><div class="tick"><span class="main"><span class="nm">${esc(it.name)}</span><span class="sub"><span class="have">${esc(it.haveText)}</span><span class="src">${esc(it.sources.join(' · '))}</span></span></span><span class="amt">${esc(amountText({amounts:it.full}))}</span></div><button type="button" class="btn ghost small need" data-act="need" data-key="${esc(it.key)}">Doch kaufen</button></li>`;
+  if(mode==='home') return `<li class="item"><div class="tick"><span class="main"><span class="nm">${esc(it.name)}</span><span class="sub"><span class="have">${esc(it.haveText)}</span><span class="src">${esc([amountText({amounts:it.full}),...it.sources].filter(Boolean).join(' · '))}</span></span></span></div><button type="button" class="btn ghost small need" data-act="need" data-key="${esc(it.key)}">Doch kaufen</button></li>`;
   const have=(it.partial||it.unmatched)&&it.haveText? `<span class="have">${esc(it.haveText)}</span>` : '';
   return `<li class="item${it.done?' is-done':''}"><button type="button" class="tick" data-act="toggle" data-key="${esc(it.key)}" aria-pressed="${it.done}"><span class="box" aria-hidden="true"></span><span class="main"><span class="nm">${esc(it.name)}</span><span class="sub">${swap}${pack?`<span class="pack">${esc(pack)}</span>`:''}${have}<span class="src">${esc(it.sources.join(' · '))}</span></span></span><span class="amt">${esc(amt)}</span></button><button type="button" class="more" data-act="item" data-key="${esc(it.key)}" aria-label="Optionen und Alternativen für ${esc(it.name)}">${ICON.dots}</button></li>`;
 }
@@ -664,12 +759,12 @@ function renderTop(items){
   if(tab==='list'){
     const active=items.filter(i=>!i.atHome&&!i.unavail), done=active.filter(i=>i.done).length;
     const pct=active.length? Math.round(done/active.length*100):0;
-    top.innerHTML=`<div class="head"><div><div class="eyebrow">Diese Woche</div><h1>Einkaufsliste</h1></div>${DOODLE}</div>
+    top.innerHTML=`<div class="head"><div><div class="eyebrow">Diese Woche${sharedBadge()}</div><h1>Einkaufsliste</h1></div><div class="appbar">${DOODLE}<button type="button" class="icon-btn" data-act="menu" aria-label="Weitere Aktionen">${ICON.more}</button></div></div>
     ${active.length?`<div class="progress"><div class="progress-text"><b>${done}</b> von ${active.length} im Wagen</div><div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div></div>`:''}
-    <div class="tools"><button type="button" class="btn quiet small" data-act="copylist">Liste kopieren</button>${('wakeLock' in navigator)?`<button type="button" class="btn quiet small" data-act="wake" aria-pressed="${!!wake}">${wake?'Bildschirm bleibt an':'Bildschirm anlassen'}</button>`:''}<button type="button" class="btn quiet small" data-act="newtrip">Neuer Einkauf</button></div>`;
+`;
   } else {
-    const t={week:['Planen','Diese Woche'],recipes:['Deine Sammlung','Rezepte'],home:['Dein Vorrat','Zu Hause'],setup:['Deine Daten','Backup']}[tab];
-    top.innerHTML=`<div class="head"><div><div class="eyebrow">${t[0]}</div><h1>${t[1]}</h1></div>${DOODLE}</div>`;
+    const t={week:['Planen','Diese Woche'],recipes:['Deine Sammlung','Rezepte'],home:['Dein Vorrat','Zu Hause'],setup:['Teilen und sichern','Haushalt']}[tab];
+    top.innerHTML=`<div class="head"><div><div class="eyebrow">${t[0]}${sharedBadge()}</div><h1>${t[1]}</h1></div><div class="appbar">${DOODLE}</div></div>`;
   }
 }
 function viewList(items){
@@ -750,7 +845,19 @@ function viewHome(){
   return h;
 }
 function viewSetup(){
-  return `<section class="panel"><h2>Deine Daten</h2><div class="sync" data-s="synced"><span class="led" aria-hidden="true"></span><span>Nur auf diesem Handy gespeichert, nichts wird irgendwohin gesendet. Kopiere ab und zu ein Backup und bewahre den Text sicher auf, zum Beispiel in deinen Notizen.</span></div><p class="hint">Funktioniert ohne Empfang, sobald die App einmal geöffnet wurde. Auf dem iPhone immer über das Symbol auf dem Home-Bildschirm öffnen: Safari und die Home-Bildschirm-App speichern getrennt.</p><div class="row-actions"><button type="button" class="btn quiet small" data-act="backup-copy">Backup kopieren</button><button type="button" class="btn quiet small" data-act="backup-restore">Backup wiederherstellen</button></div></section>`;
+  let h=`<section class="panel"><h2>Gemeinsamer Haushalt</h2>`;
+  if(hh.status==='noconfig') h+=`<p class="hint">Damit mehrere Personen dieselbe Liste sehen, braucht die App einmalig eine kostenlose Firebase-Datenbank. Trage deren Zugangsdaten in die Datei <b>config.js</b> auf GitHub ein. Danach erscheinen hier die Knöpfe zum Erstellen und Beitreten.</p>`;
+  else if(!hh.code) h+=`<p class="hint">Erstelle einen Haushalt und teile den Code. Alle, die ihn eingeben, sehen dieselben Rezepte, dieselbe Woche, denselben Vorrat und dieselbe Einkaufsliste, live.</p>
+    <div><button type="button" class="btn" data-act="hh-create">Haushalt erstellen</button></div>
+    <form class="inline" data-form="hh-join"><label class="sr" for="hh-code">Haushalts-Code</label><input id="hh-code" name="code" autocomplete="off" autocapitalize="characters" placeholder="KORB-XXXX-XXXX"><button class="btn small" type="submit">Beitreten</button></form>`;
+  else{
+    const txt={connecting:'Verbinde …',live:'Verbunden. Änderungen erscheinen sofort bei allen.',offline:'Gerade offline. Deine Änderungen werden abgeglichen, sobald du wieder Internet hast.',error:'Keine Verbindung zur Datenbank. Prüfe Internet und config.js.'}[hh.status]||'';
+    h+=`<div class="code">${esc(hh.code)}</div><div class="sync" data-s="${hh.status==='live'?'synced':hh.status==='error'?'error':'saving'}"><span class="led" aria-hidden="true"></span><span>${txt}</span></div>
+    <div class="row-actions"><button type="button" class="btn" data-act="hh-invite">Einladung teilen</button><button type="button" class="btn quiet" data-act="hh-copy">Code kopieren</button></div>
+    <div><button type="button" class="btn danger small" data-act="hh-leave">Haushalt verlassen</button></div>`;
+  }
+  h+=`</section><section class="panel"><h2>Backup</h2><p class="hint">${hh.code?'Deine Daten liegen im Haushalt und als Kopie auf diesem Handy.':'Nur auf diesem Handy gespeichert, nichts wird irgendwohin gesendet.'} Ein Backup ist eine Textkopie, die du zum Beispiel in deinen Notizen aufbewahren kannst.</p><div class="row-actions"><button type="button" class="btn quiet small" data-act="backup-copy">Backup kopieren</button><button type="button" class="btn quiet small" data-act="backup-restore">Backup wiederherstellen</button></div><p class="hint">Funktioniert ohne Empfang, sobald die App einmal geöffnet wurde. Auf dem iPhone immer über das Symbol auf dem Home-Bildschirm öffnen.</p></section>`;
+  return h;
 }
 function renderMain(){
   const items=tab==='list'? buildList() : null;
@@ -759,8 +866,8 @@ function renderMain(){
 }
 function renderTabs(){
   const left=buildList().filter(i=>!i.atHome&&!i.unavail&&!i.done).length;
-  const T=[['list','Liste',ICON.list],['week','Woche',ICON.week],['recipes','Rezepte',ICON.recipes],['home','Zu Hause',ICON.home],['setup','Backup',ICON.setup]];
-  $('#tabs').innerHTML=T.map(([id,l,ic])=>`<button type="button" data-act="tab" data-tab="${id}"${tab===id?' aria-current="page"':''}>${ic}<span>${l}</span>${id==='list'&&left?`<span class="count" aria-label="${left} Artikel offen">${left}</span>`:''}</button>`).join('');
+  const T=[['list','Liste',ICON.list],['week','Woche',ICON.week],['recipes','Rezepte',ICON.recipes],['home','Zu Hause',ICON.home],['setup','Teilen',ICON.people]];
+  $('#tabs').innerHTML=T.map(([id,l,ic])=>`<button type="button" data-act="tab" data-tab="${id}"${tab===id?' aria-current="page"':''}><span class="pill">${ic}</span><span>${l}</span>${id==='list'&&left?`<span class="count" aria-label="${left} Artikel offen">${left}</span>`:''}</button>`).join('');
 }
 function render(){ renderMain(); renderTabs(); }
 
@@ -874,6 +981,11 @@ function setSwap(key,name,x){
 }
 const ACT={
   close:()=>closeSheet(),
+  menu:()=>openSheet(`<h3>Einkauf</h3><ul class="menu"><li><button type="button" data-act="copylist">${ICON.copy}<span>Liste kopieren<small>Zum Einfügen in WhatsApp oder Notizen</small></span></button></li>${('wakeLock' in navigator)?`<li><button type="button" data-act="wake">${ICON.sun}<span>${wake?'Bildschirm darf wieder ausgehen':'Bildschirm anlassen'}<small>Praktisch im Laden</small></span></button></li>`:''}<li><button type="button" data-act="newtrip">${ICON.cart}<span>Neuer Einkauf<small>Alle Häkchen entfernen</small></span></button></li></ul>`),
+  'hh-create':()=>askConfirm('Haushalt erstellen?','Deine jetzigen Rezepte, Woche und Vorrat werden in den neuen Haushalt übernommen.','Erstellen',async()=>{ const code=newCode(); try{ await connectHH(code,'create'); render(); toast('Haushalt erstellt. Teile jetzt den Code.'); }catch(e){ hh.status='off'; hh.code=null; render(); toast('Erstellen hat nicht geklappt. Prüfe Internet und config.js.'); } }),
+  'hh-copy':()=>copyText(hh.code,'Code kopiert'),
+  'hh-invite':async()=>{ const url=location.origin+location.pathname+'?haus='+encodeURIComponent(hh.code); const text=`Komm in meinen Wochenkorb-Haushalt: ${url} (Code ${hh.code})`; if(navigator.share){ try{ await navigator.share({title:'Wochenkorb',text,url}); return; }catch(e){ if(e&&e.name==='AbortError') return; } } copyText(text,'Einladung kopiert'); },
+  'hh-leave':()=>askConfirm('Haushalt verlassen?','Auf diesem Handy bleibt eine Kopie der Daten, sie wird aber nicht mehr abgeglichen. Die anderen behalten den Haushalt.','Verlassen',()=>{ leaveHH(); toast('Haushalt verlassen'); }),
   tab:b=>setTab(b.dataset.tab),
   toggle:b=>{ const k=b.dataset.key; if(state.checked[k]) delete state.checked[k]; else state.checked[k]=true; save(); render(); },
   item:b=>openItemSheet(b.dataset.key),
@@ -886,12 +998,12 @@ const ACT={
   tohome:b=>{ const it=buildList().find(i=>i.key===b.dataset.key); const k=b.dataset.key.replace(/^dose:/,''); state.stock=state.stock.filter(s=>s.key!==k); state.stock.push(plentyStock(k,plainName(it?it.name:k))); delete state.need[b.dataset.key]; save(); render(); closeSheet(); toast('Unter „Zu Hause“ als „Reichlich“ gespeichert'); },
   rmextra:b=>{ const it=buildList().find(i=>i.key===b.dataset.key); if(it) state.extras=state.extras.filter(e=>!it.extraIds.includes(e.id)); save(); render(); closeSheet(); },
   newtrip:()=>askConfirm('Neuen Einkauf starten?','Alle Häkchen werden entfernt. Plan, Rezepte und Vorrat bleiben.','Häkchen entfernen',()=>{ state.checked={}; state.unavail={}; state.need={}; save(); render(); toast('Frische Liste für den nächsten Einkauf'); }),
-  copylist:()=>{
+  copylist:()=>{ closeSheet();
     const items=buildList(); const out=['Einkaufsliste'];
     for(const c of DEFAULT_ORDER){ const g=items.filter(i=>i.cat===c&&!i.atHome&&!i.done); if(!g.length) continue; out.push('',CATNAME[c]); for(const i of g){ const a=amountText(i); out.push(`- ${i.name}${a?` (${a})`:''}`); } }
     copyText(out.join('\n'),'Liste kopiert');
   },
-  wake:async()=>{
+  wake:async()=>{ closeSheet();
     if(wake){ try{ await wake.release(); }catch(e){} wake=null; render(); return; }
     try{ wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>{ wake=null; render(); }); toast('Bildschirm bleibt an, solange die App offen ist'); }
     catch(e){ toast('Dieser Browser erlaubt das leider nicht'); }
@@ -958,6 +1070,7 @@ const FORM={
     if(!id){ const n=$('#hs-name'); if(n) n.focus(); }
   },
   pw:f=>{ const k=f.dataset.key, w=num(f.elements.pw.value); const o=Object.assign({},state.overrides[k]); if(w>0) o.pw=w; else delete o.pw; state.overrides[k]=o; save(); render(); openItemSheet(k); toast(w>0?'Gewicht pro Stück gespeichert':'Wieder das übliche Gewicht'); },
+  'hh-join':f=>{ const c=normCode(f.elements.code.value); if(!c){ toast('Der Code sieht so aus: KORB-XXXX-XXXX'); f.elements.code.focus(); return; } askJoin(c); },
   restore:f=>{ try{ const s=JSON.parse(f.elements.b.value); if(!s||!Array.isArray(s.recipes)) throw 0; state=migrate(s); save(); closeSheet(); render(); toast('Backup wiederhergestellt'); }catch(e){ toast('Dieser Text ist kein Wochenkorb-Backup'); } }
 };
 document.addEventListener('submit',e=>{ const f=e.target.closest('form[data-form]'); if(!f) return; e.preventDefault(); FORM[f.dataset.form]&&FORM[f.dataset.form](f); });
@@ -968,6 +1081,7 @@ document.addEventListener('change',e=>{
 });
 render();
 initStorage();
+initHH();
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }); }
 </script>
 </body>
